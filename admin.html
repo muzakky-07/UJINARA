@@ -5,10 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard Admin - UJINARA</title>
-
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       padding: 25px;
@@ -16,12 +14,7 @@
       background: #f1f5f9;
       color: #1e293b;
     }
-
-    .container {
-      max-width: 1150px;
-      margin: auto;
-    }
-
+    .container { max-width: 1150px; margin: auto; }
     header {
       background: #172554;
       color: white;
@@ -29,99 +22,76 @@
       border-radius: 14px;
       margin-bottom: 24px;
     }
-
     header h1 { margin: 0 0 8px; }
-
-    .panel {
+    .panel, .stat-card {
       background: white;
       padding: 22px;
       border-radius: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       box-shadow: 0 2px 8px #0000000d;
     }
-
     .stats {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 15px;
-      margin-bottom: 22px;
     }
-
-    .stat-card {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px #0000000d;
-    }
-
-    .stat-card p {
-      color: #64748b;
-      margin: 0 0 12px;
-      font-size: 14px;
-    }
-
-    .stat-card h2 {
-      margin: 0;
-      font-size: 30px;
-      color: #1d4ed8;
-    }
-
+    .stat-card p { color: #64748b; margin: 0 0 12px; }
+    .stat-card h2 { margin: 0; font-size: 30px; color: #1d4ed8; }
     input, select, button {
       padding: 12px;
       border-radius: 7px;
       font-size: 15px;
     }
-
     input, select {
       border: 1px solid #cbd5e1;
       width: 100%;
       background: white;
     }
-
     button {
       border: 0;
       background: #2563eb;
       color: white;
       cursor: pointer;
     }
-
     button:hover { background: #1d4ed8; }
-
-    .filters {
+    .filters, .form-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin: 18px 0;
+      margin: 15px 0;
     }
-
     .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 700px;
-    }
-
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
     th, td {
       padding: 13px;
       text-align: left;
       border-bottom: 1px solid #e2e8f0;
     }
-
     th { background: #f8fafc; }
-
     .hidden { display: none; }
-
-    #message, #dataMessage { margin-top: 12px; }
-
+    .muted { color: #64748b; }
+    .exam-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+    .exam-item h3 { margin: 0 0 8px; }
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 12px;
+    }
     @media (max-width: 750px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
-      .filters { grid-template-columns: 1fr; }
+      .filters, .form-grid { grid-template-columns: 1fr; }
       body { padding: 14px; }
     }
   </style>
 </head>
-
 <body>
 <div class="container">
 
@@ -133,18 +103,12 @@
   <section class="panel" id="loginPanel">
     <h2>Login Admin</h2>
     <p>Masukkan kata sandi administrator.</p>
-
     <form id="loginForm">
-      <input
-        type="password"
-        id="password"
-        placeholder="Kata sandi admin"
-        required
-      >
+      <input type="password" id="password"
+        placeholder="Kata sandi admin" required>
       <br><br>
       <button type="submit">Masuk</button>
     </form>
-
     <p id="message"></p>
   </section>
 
@@ -155,17 +119,14 @@
         <p>Total Peserta</p>
         <h2 id="totalParticipants">0</h2>
       </div>
-
       <div class="stat-card">
         <p>Rata-rata Nilai</p>
         <h2 id="averageScore">0</h2>
       </div>
-
       <div class="stat-card">
         <p>Nilai Tertinggi</p>
         <h2 id="highestScore">0</h2>
       </div>
-
       <div class="stat-card">
         <p>Nilai Terendah</p>
         <h2 id="lowestScore">0</h2>
@@ -173,21 +134,50 @@
     </div>
 
     <section class="panel">
-      <h2>Data Hasil Ujian</h2>
+      <h2>Manajemen Ujian</h2>
+      <p class="muted">Buat dan simpan data ujian baru.</p>
 
-      <button id="refreshButton">Muat Ulang Data</button>
+      <form id="examForm">
+        <label>Nama Ujian</label>
+        <input id="examTitle" placeholder="Contoh: Ujian Kimia Semester Ganjil" required>
+
+        <div class="form-grid">
+          <div>
+            <label>Mata Pelajaran</label>
+            <input id="examSubject" placeholder="Contoh: Kimia" required>
+          </div>
+          <div>
+            <label>Kelas</label>
+            <input id="examClass" placeholder="Contoh: XII F1" required>
+          </div>
+          <div>
+            <label>Durasi (menit)</label>
+            <input id="examDuration" type="number" min="1" max="600" value="60" required>
+          </div>
+        </div>
+
+        <button type="submit" id="saveExamButton">Tambah Ujian</button>
+      </form>
+
+      <p id="examMessage"></p>
+
+      <hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0">
+
+      <h3>Daftar Ujian</h3>
+      <button type="button" id="refreshExams">Muat Ulang Ujian</button>
+      <div id="examList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Data Hasil Ujian</h2>
+      <button id="refreshButton">Muat Ulang Nilai</button>
 
       <div class="filters">
-        <input
-          type="search"
-          id="searchName"
-          placeholder="Cari nama peserta..."
-        >
-
+        <input type="search" id="searchName"
+          placeholder="Cari nama peserta...">
         <select id="classFilter">
           <option value="">Semua Kelas</option>
         </select>
-
         <select id="subjectFilter">
           <option value="">Semua Mata Pelajaran</option>
         </select>
@@ -207,14 +197,12 @@
               <th>Waktu</th>
             </tr>
           </thead>
-
           <tbody id="resultsBody"></tbody>
         </table>
       </div>
     </section>
 
   </section>
-
 </div>
 
 <script>
@@ -222,40 +210,45 @@
   const passwordInput = document.getElementById('password');
   const message = document.getElementById('message');
   const dashboard = document.getElementById('dashboard');
-  const resultsBody = document.getElementById('resultsBody');
-  const dataMessage = document.getElementById('dataMessage');
 
   const searchName = document.getElementById('searchName');
   const classFilter = document.getElementById('classFilter');
   const subjectFilter = document.getElementById('subjectFilter');
+  const resultsBody = document.getElementById('resultsBody');
+  const dataMessage = document.getElementById('dataMessage');
 
   let adminPassword = '';
   let allResults = [];
 
+  async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        'Authorization': 'Bearer ' + adminPassword,
+        ...(options.headers || {})
+      }
+    });
+
+    const data = await response.json();
+    return { response, data };
+  }
+
   async function loadResults() {
-    dataMessage.textContent = 'Memuat data...';
+    dataMessage.textContent = 'Memuat data nilai...';
 
     try {
-      const response = await fetch('/api/admin/results', {
-        headers: {
-          'Authorization': 'Bearer ' + adminPassword
-        }
-      });
-
-      const data = await response.json();
+      const { response, data } =
+        await apiRequest('/api/admin/results');
 
       if (!response.ok || !data.success) {
-        dataMessage.textContent = 'Gagal mengambil data.';
+        dataMessage.textContent = 'Gagal mengambil data nilai.';
         return false;
       }
 
       allResults = data.results || [];
-
       fillFilters();
       renderDashboard();
-
       return true;
-
     } catch (error) {
       dataMessage.textContent = 'Tidak dapat menghubungi server.';
       return false;
@@ -295,13 +288,11 @@
     const selectedClass = classFilter.value;
     const selectedSubject = subjectFilter.value;
 
-    const filtered = allResults.filter(item => {
-      return (
-        String(item.student_name || '').toLowerCase().includes(keyword) &&
-        (!selectedClass || item.class_name === selectedClass) &&
-        (!selectedSubject || item.subject === selectedSubject)
-      );
-    });
+    const filtered = allResults.filter(item =>
+      String(item.student_name || '').toLowerCase().includes(keyword) &&
+      (!selectedClass || item.class_name === selectedClass) &&
+      (!selectedSubject || item.subject === selectedSubject)
+    );
 
     const scores = filtered.map(item => Number(item.score) || 0);
 
@@ -324,16 +315,14 @@
     filtered.forEach((item, index) => {
       const row = document.createElement('tr');
 
-      const values = [
+      [
         index + 1,
         item.student_name,
         item.class_name,
         item.subject,
         item.score,
         item.created_at
-      ];
-
-      values.forEach(value => {
+      ].forEach(value => {
         const cell = document.createElement('td');
         cell.textContent = value ?? '-';
         row.appendChild(cell);
@@ -347,6 +336,97 @@
       ' dari ' + allResults.length + ' peserta.';
   }
 
+  async function loadExams() {
+    const examList = document.getElementById('examList');
+    examList.textContent = 'Memuat daftar ujian...';
+
+    try {
+      const { response, data } =
+        await apiRequest('/api/admin/exams');
+
+      if (!response.ok || !data.success) {
+        examList.textContent = 'Gagal memuat daftar ujian.';
+        return;
+      }
+
+      examList.innerHTML = '';
+
+      if (!data.exams || data.exams.length === 0) {
+        examList.textContent = 'Belum ada ujian yang dibuat.';
+        return;
+      }
+
+      data.exams.forEach(exam => {
+        const item = document.createElement('div');
+        item.className = 'exam-item';
+
+        const title = document.createElement('h3');
+        title.textContent = exam.title;
+
+        const detail = document.createElement('p');
+        detail.textContent =
+          exam.subject + ' • ' + exam.class_name +
+          ' • ' + exam.duration + ' menit';
+
+        const status = document.createElement('span');
+        status.className = 'status';
+        status.textContent =
+          Number(exam.is_active) === 1 ? 'Aktif' : 'Nonaktif';
+
+        item.append(title, detail, status);
+        examList.appendChild(item);
+      });
+
+    } catch (error) {
+      examList.textContent = 'Tidak dapat menghubungi server.';
+    }
+  }
+
+  document.getElementById('examForm').addEventListener(
+    'submit',
+    async function(event) {
+      event.preventDefault();
+
+      const button = document.getElementById('saveExamButton');
+      const examMessage = document.getElementById('examMessage');
+
+      button.disabled = true;
+      examMessage.textContent = 'Menyimpan ujian...';
+
+      const payload = {
+        title: document.getElementById('examTitle').value.trim(),
+        subject: document.getElementById('examSubject').value.trim(),
+        class_name: document.getElementById('examClass').value.trim(),
+        duration: Number(document.getElementById('examDuration').value)
+      };
+
+      try {
+        const { response, data } = await apiRequest(
+          '/api/admin/exams',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }
+        );
+
+        if (!response.ok || !data.success) {
+          examMessage.textContent =
+            data.message || 'Gagal menyimpan ujian.';
+        } else {
+          examMessage.textContent = 'Ujian berhasil ditambahkan!';
+          document.getElementById('examForm').reset();
+          document.getElementById('examDuration').value = 60;
+          await loadExams();
+        }
+      } catch (error) {
+        examMessage.textContent = 'Tidak dapat menghubungi server.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+  );
+
   loginForm.addEventListener('submit', async function(event) {
     event.preventDefault();
 
@@ -355,14 +435,17 @@
 
     const success = await loadResults();
 
-    if (success) {
-      document.getElementById('loginPanel').classList.add('hidden');
-      dashboard.classList.remove('hidden');
-      passwordInput.value = '';
-    } else {
+    if (!success) {
       adminPassword = '';
       message.textContent = 'Login gagal. Periksa kembali pengaturan admin.';
+      return;
     }
+
+    document.getElementById('loginPanel').classList.add('hidden');
+    dashboard.classList.remove('hidden');
+    passwordInput.value = '';
+
+    await loadExams();
   });
 
   searchName.addEventListener('input', renderDashboard);
@@ -370,10 +453,12 @@
   subjectFilter.addEventListener('change', renderDashboard);
 
   document.getElementById('refreshButton').addEventListener(
-    'click',
-    loadResults
+    'click', loadResults
+  );
+
+  document.getElementById('refreshExams').addEventListener(
+    'click', loadExams
   );
 </script>
-
 </body>
 </html>
