@@ -418,51 +418,6 @@ async function loadExams() {
   }
 }
 
-    const examList = document.getElementById('examList');
-    examList.textContent = 'Memuat daftar ujian...';
-
-    try {
-      const { response, data } =
-        await apiRequest('/api/admin/exams');
-
-      if (!response.ok || !data.success) {
-        examList.textContent = 'Gagal memuat daftar ujian.';
-        return;
-      }
-
-      examList.innerHTML = '';
-
-      if (!data.exams || data.exams.length === 0) {
-        examList.textContent = 'Belum ada ujian yang dibuat.';
-        return;
-      }
-
-      data.exams.forEach(exam => {
-        const item = document.createElement('div');
-        item.className = 'exam-item';
-
-        const title = document.createElement('h3');
-        title.textContent = exam.title;
-
-        const detail = document.createElement('p');
-        detail.textContent =
-          exam.subject + ' • ' + exam.class_name +
-          ' • ' + exam.duration + ' menit';
-
-        const status = document.createElement('span');
-        status.className = 'status';
-        status.textContent =
-          Number(exam.is_active) === 1 ? 'Aktif' : 'Nonaktif';
-
-        item.append(title, detail, status);
-        examList.appendChild(item);
-      });
-
-    } catch (error) {
-      examList.textContent = 'Tidak dapat menghubungi server.';
-    }
-  }
-
   document.getElementById('examForm').addEventListener(
     'submit',
     async function(event) {
