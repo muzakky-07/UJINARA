@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin UJINARA</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+    header {
+      background: #172554;
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 8px; }
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px #0000000d;
+    }
+    input, button {
+      padding: 12px;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+    input {
+      border: 1px solid #cbd5e1;
+      width: 100%;
+      margin: 10px 0;
+    }
+    button {
+      border: 0;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    #message { margin-top: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th { background: #f8fafc; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>UJINARA</h1>
+      <p>Panel Administrasi</p>
+    </header>
+
+    <section class="panel" id="loginPanel">
+      <h2>Login Admin</h2>
+      <p>Masukkan kata sandi administrator.</p>
+      <form id="loginForm">
+        <input
+          type="password"
+          id="password"
+          placeholder="Kata sandi admin"
+          required
+        >
+        <button type="submit">Masuk</button>
+      </form>
+      <p id="message"></p>
+    </section>
+
+    <section class="panel hidden" id="resultsPanel">
+      <h2>Data Hasil Ujian</h2>
+      <button id="refreshButton">Muat Ulang Data</button>
+      <p id="dataMessage"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Nama Peserta</th>
+              <th>Kelas</th>
+              <th>Mata Pelajaran</th>
+              <th>Nilai</th>
+              <th>Waktu</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const passwordInput = document.getElementById('password');
+    const message = document.getElementById('message');
+    const resultsPanel = document.getElementById('resultsPanel');
+    const resultsBody = document.getElementById('resultsBody');
+    const dataMessage = document.getElementById('dataMessage');
+
+    let adminPassword = '';
+
+    async function loadResults() {
+      dataMessage.textContent = 'Memuat data...';
+      resultsBody.innerHTML = '';
+
+      try {
+        const response = await fetch('/api/admin/results', {
+          headers: {
+            'Authorization': 'Bearer ' + adminPassword
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          dataMessage.textContent = 'Gagal mengambil data. Periksa kata sandi.';
+          return false;
+        }
+
+        data.results.forEach((item, index) => {
+          const row = document.createElement('tr');
+
+          const values = [
+            index + 1,
+            item.student_name,
+            item.class_name,
+            item.subject,
+            item.score,
+            item.created_at
+          ];
+
+          values.forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value ?? '-';
+            row.appendChild(cell);
+          });
+
+          resultsBody.appendChild(row);
+        });
+
+        dataMessage.textContent =
+          'Total peserta: ' + data.results.length;
+
+        return true;
+      } catch (error) {
+        dataMessage.textContent = 'Tidak dapat menghubungi server.';
+        return false;
+      }
+    }
+
+    loginForm.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      adminPassword = passwordInput.value;
+      message.textContent = 'Memeriksa kata sandi...';
+
+      const success = await loadResults();
+
+      if (success) {
+        document.getElementById('loginPanel').classList.add('hidden');
+        resultsPanel.classList.remove('hidden');
+        passwordInput.value = '';
+      } else {
+        adminPassword = '';
+      }
+    });
+
+    document.getElementById('refreshButton').addEventListener('click', loadResults);
+  </script>
+</body>
+</html>
