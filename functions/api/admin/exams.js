@@ -98,3 +98,58 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+
+export async function onRequestPatch({ request, env }) {
+  const authorization = request.headers.get("Authorization");
+
+  if (!env.ADMIN_PASSWORD) {
+    return Response.json(
+      { success: false, message: "Konfigurasi admin belum tersedia" },
+      { status: 500 }
+    );
+  }
+
+  if (authorization !== `Bearer ${env.ADMIN_PASSWORD}`) {
+    return Response.json(
+      { success: false, message: "Akses ditolak" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const data = await request.json();
+    const { id, is_active } = data;
+
+    if (
+      !Number.isInteger(id) ||
+      ![0, 1].includes(is_active)
+    ) {
+      return Response.json(
+        { success: false, message: "Data tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    const result = await env.DB.prepare(
+      "UPDATE exams SET is_active = ? WHERE id = ?"
+    ).bind(is_active, id).run();
+
+    if (result.meta.changes === 0) {
+      return Response.json(
+        { success: false, message: "Ujian tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    return Response.json({
+      success: true,
+      message: "Status ujian berhasil diperbarui"
+    });
+
+  } catch (error) {
+    return Response.json(
+      { success: false, message: "Gagal memperbarui status ujian" },
+      { status: 500 }
+    );
+  }
+}
