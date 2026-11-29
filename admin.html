@@ -400,7 +400,6 @@
           }
 
           await loadExams();
-
         } catch (error) {
           alert('Tidak dapat menghubungi server.');
           toggleButton.disabled = false;
@@ -410,11 +409,11 @@
       item.append(title, detail, status, toggleButton);
       examList.appendChild(item);
     });
-
   } catch (error) {
     examList.textContent = 'Tidak dapat menghubungi server.';
   }
 }
+  
   document.getElementById('examForm').addEventListener(
     'submit',
     async function(event) {
