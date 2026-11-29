@@ -4,9 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin UJINARA</title>
+  <title>Dashboard Admin - UJINARA</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       padding: 25px;
@@ -14,84 +16,185 @@
       background: #f1f5f9;
       color: #1e293b;
     }
+
     .container {
-      max-width: 1100px;
+      max-width: 1150px;
       margin: auto;
     }
+
     header {
       background: #172554;
       color: white;
-      padding: 25px;
-      border-radius: 12px;
-      margin-bottom: 20px;
+      padding: 28px;
+      border-radius: 14px;
+      margin-bottom: 24px;
     }
-    h1 { margin: 0 0 8px; }
+
+    header h1 { margin: 0 0 8px; }
+
     .panel {
       background: white;
       padding: 22px;
       border-radius: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       box-shadow: 0 2px 8px #0000000d;
     }
-    input, button {
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #0000000d;
+    }
+
+    .stat-card p {
+      color: #64748b;
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .stat-card h2 {
+      margin: 0;
+      font-size: 30px;
+      color: #1d4ed8;
+    }
+
+    input, select, button {
       padding: 12px;
       border-radius: 7px;
       font-size: 15px;
     }
-    input {
+
+    input, select {
       border: 1px solid #cbd5e1;
       width: 100%;
-      margin: 10px 0;
+      background: white;
     }
+
     button {
       border: 0;
       background: #2563eb;
       color: white;
       cursor: pointer;
     }
+
     button:hover { background: #1d4ed8; }
-    #message { margin-top: 12px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
     .table-wrap { overflow-x: auto; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 650px;
+      min-width: 700px;
     }
+
     th, td {
-      padding: 12px;
+      padding: 13px;
       text-align: left;
       border-bottom: 1px solid #e2e8f0;
     }
+
     th { background: #f8fafc; }
+
     .hidden { display: none; }
+
+    #message, #dataMessage { margin-top: 12px; }
+
+    @media (max-width: 750px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .filters { grid-template-columns: 1fr; }
+      body { padding: 14px; }
+    }
   </style>
 </head>
+
 <body>
-  <div class="container">
-    <header>
-      <h1>UJINARA</h1>
-      <p>Panel Administrasi</p>
-    </header>
+<div class="container">
 
-    <section class="panel" id="loginPanel">
-      <h2>Login Admin</h2>
-      <p>Masukkan kata sandi administrator.</p>
-      <form id="loginForm">
-        <input
-          type="password"
-          id="password"
-          placeholder="Kata sandi admin"
-          required
-        >
-        <button type="submit">Masuk</button>
-      </form>
-      <p id="message"></p>
-    </section>
+  <header>
+    <h1>UJINARA</h1>
+    <p>Dashboard Administrasi Ujian</p>
+  </header>
 
-    <section class="panel hidden" id="resultsPanel">
+  <section class="panel" id="loginPanel">
+    <h2>Login Admin</h2>
+    <p>Masukkan kata sandi administrator.</p>
+
+    <form id="loginForm">
+      <input
+        type="password"
+        id="password"
+        placeholder="Kata sandi admin"
+        required
+      >
+      <br><br>
+      <button type="submit">Masuk</button>
+    </form>
+
+    <p id="message"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+
+    <div class="stats">
+      <div class="stat-card">
+        <p>Total Peserta</p>
+        <h2 id="totalParticipants">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Rata-rata Nilai</p>
+        <h2 id="averageScore">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Nilai Tertinggi</p>
+        <h2 id="highestScore">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Nilai Terendah</p>
+        <h2 id="lowestScore">0</h2>
+      </div>
+    </div>
+
+    <section class="panel">
       <h2>Data Hasil Ujian</h2>
+
       <button id="refreshButton">Muat Ulang Data</button>
+
+      <div class="filters">
+        <input
+          type="search"
+          id="searchName"
+          placeholder="Cari nama peserta..."
+        >
+
+        <select id="classFilter">
+          <option value="">Semua Kelas</option>
+        </select>
+
+        <select id="subjectFilter">
+          <option value="">Semua Mata Pelajaran</option>
+        </select>
+      </div>
+
       <p id="dataMessage"></p>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -104,89 +207,173 @@
               <th>Waktu</th>
             </tr>
           </thead>
+
           <tbody id="resultsBody"></tbody>
         </table>
       </div>
     </section>
-  </div>
 
-  <script>
-    const loginForm = document.getElementById('loginForm');
-    const passwordInput = document.getElementById('password');
-    const message = document.getElementById('message');
-    const resultsPanel = document.getElementById('resultsPanel');
-    const resultsBody = document.getElementById('resultsBody');
-    const dataMessage = document.getElementById('dataMessage');
+  </section>
 
-    let adminPassword = '';
+</div>
 
-    async function loadResults() {
-      dataMessage.textContent = 'Memuat data...';
-      resultsBody.innerHTML = '';
+<script>
+  const loginForm = document.getElementById('loginForm');
+  const passwordInput = document.getElementById('password');
+  const message = document.getElementById('message');
+  const dashboard = document.getElementById('dashboard');
+  const resultsBody = document.getElementById('resultsBody');
+  const dataMessage = document.getElementById('dataMessage');
 
-      try {
-        const response = await fetch('/api/admin/results', {
-          headers: {
-            'Authorization': 'Bearer ' + adminPassword
-          }
-        });
+  const searchName = document.getElementById('searchName');
+  const classFilter = document.getElementById('classFilter');
+  const subjectFilter = document.getElementById('subjectFilter');
 
-        const data = await response.json();
+  let adminPassword = '';
+  let allResults = [];
 
-        if (!response.ok || !data.success) {
-          dataMessage.textContent = 'Gagal mengambil data. Periksa kata sandi.';
-          return false;
+  async function loadResults() {
+    dataMessage.textContent = 'Memuat data...';
+
+    try {
+      const response = await fetch('/api/admin/results', {
+        headers: {
+          'Authorization': 'Bearer ' + adminPassword
         }
+      });
 
-        data.results.forEach((item, index) => {
-          const row = document.createElement('tr');
+      const data = await response.json();
 
-          const values = [
-            index + 1,
-            item.student_name,
-            item.class_name,
-            item.subject,
-            item.score,
-            item.created_at
-          ];
-
-          values.forEach(value => {
-            const cell = document.createElement('td');
-            cell.textContent = value ?? '-';
-            row.appendChild(cell);
-          });
-
-          resultsBody.appendChild(row);
-        });
-
-        dataMessage.textContent =
-          'Total peserta: ' + data.results.length;
-
-        return true;
-      } catch (error) {
-        dataMessage.textContent = 'Tidak dapat menghubungi server.';
+      if (!response.ok || !data.success) {
+        dataMessage.textContent = 'Gagal mengambil data.';
         return false;
       }
+
+      allResults = data.results || [];
+
+      fillFilters();
+      renderDashboard();
+
+      return true;
+
+    } catch (error) {
+      dataMessage.textContent = 'Tidak dapat menghubungi server.';
+      return false;
     }
+  }
 
-    loginForm.addEventListener('submit', async function(event) {
-      event.preventDefault();
+  function fillFilters() {
+    const classes = [...new Set(
+      allResults.map(item => item.class_name)
+    )].filter(Boolean).sort();
 
-      adminPassword = passwordInput.value;
-      message.textContent = 'Memeriksa kata sandi...';
+    const subjects = [...new Set(
+      allResults.map(item => item.subject)
+    )].filter(Boolean).sort();
 
-      const success = await loadResults();
+    classFilter.innerHTML = '<option value="">Semua Kelas</option>';
+    subjectFilter.innerHTML =
+      '<option value="">Semua Mata Pelajaran</option>';
 
-      if (success) {
-        document.getElementById('loginPanel').classList.add('hidden');
-        resultsPanel.classList.remove('hidden');
-        passwordInput.value = '';
-      } else {
-        adminPassword = '';
-      }
+    classes.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      classFilter.appendChild(option);
     });
 
-    document.getElementById('refreshButton').addEventListener('click', loadResults);
-  </script>
+    subjects.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      subjectFilter.appendChild(option);
+    });
+  }
+
+  function renderDashboard() {
+    const keyword = searchName.value.toLowerCase();
+    const selectedClass = classFilter.value;
+    const selectedSubject = subjectFilter.value;
+
+    const filtered = allResults.filter(item => {
+      return (
+        String(item.student_name || '').toLowerCase().includes(keyword) &&
+        (!selectedClass || item.class_name === selectedClass) &&
+        (!selectedSubject || item.subject === selectedSubject)
+      );
+    });
+
+    const scores = filtered.map(item => Number(item.score) || 0);
+
+    document.getElementById('totalParticipants').textContent =
+      filtered.length;
+
+    document.getElementById('averageScore').textContent =
+      scores.length
+        ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)
+        : '0';
+
+    document.getElementById('highestScore').textContent =
+      scores.length ? Math.max(...scores) : '0';
+
+    document.getElementById('lowestScore').textContent =
+      scores.length ? Math.min(...scores) : '0';
+
+    resultsBody.innerHTML = '';
+
+    filtered.forEach((item, index) => {
+      const row = document.createElement('tr');
+
+      const values = [
+        index + 1,
+        item.student_name,
+        item.class_name,
+        item.subject,
+        item.score,
+        item.created_at
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value ?? '-';
+        row.appendChild(cell);
+      });
+
+      resultsBody.appendChild(row);
+    });
+
+    dataMessage.textContent =
+      'Menampilkan ' + filtered.length +
+      ' dari ' + allResults.length + ' peserta.';
+  }
+
+  loginForm.addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    adminPassword = passwordInput.value;
+    message.textContent = 'Memeriksa kata sandi...';
+
+    const success = await loadResults();
+
+    if (success) {
+      document.getElementById('loginPanel').classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      passwordInput.value = '';
+    } else {
+      adminPassword = '';
+      message.textContent = 'Login gagal. Periksa kembali pengaturan admin.';
+    }
+  });
+
+  searchName.addEventListener('input', renderDashboard);
+  classFilter.addEventListener('change', renderDashboard);
+  subjectFilter.addEventListener('change', renderDashboard);
+
+  document.getElementById('refreshButton').addEventListener(
+    'click',
+    loadResults
+  );
+</script>
+
 </body>
 </html>
