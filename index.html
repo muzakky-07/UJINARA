@@ -87,15 +87,49 @@ function renderQuestion(){
  document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===questions.length-1?'Soal terakhir':'Berikutnya →';
 }
 function move(step){current=Math.max(0,Math.min(questions.length-1,current+step));renderQuestion();}
-function finishExam(){
+
+async function finishExam(){
  if(!document.getElementById('exam').classList.contains('hidden')&&!confirm('Yakin ingin mengumpulkan jawaban?'))return;
- clearInterval(clock);let score=0;questions.forEach((q,i)=>{if(answers[i]===q.a)score++;});
- document.getElementById('exam').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
- document.getElementById('resultName').textContent=student+' · '+klass;document.getElementById('score').textContent=Math.round(score/questions.length*100);
+
+ clearInterval(clock);
+ let score=0;
+ questions.forEach((q,i)=>{if(answers[i]===q.a)score++;});
+
+ const finalScore=Math.round(score/questions.length*100);
+
+ try{
+  const response=await fetch('/api/submit',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    student_name:student,
+    class_name:klass,
+    subject:'Kimia',
+    score:finalScore,
+    total_questions:questions.length
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   alert('Nilai gagal disimpan ke database.');
+  }else{
+   alert('Nilai berhasil disimpan!');
+  }
+ }catch(error){
+  alert('Tidak dapat menghubungi server.');
+ }
+
+ document.getElementById('exam').classList.add('hidden');
+ document.getElementById('result').classList.remove('hidden');
+ document.getElementById('resultName').textContent=student+' · '+klass;
+ document.getElementById('score').textContent=finalScore;
  document.getElementById('scoreText').textContent='Jawaban benar: '+score+' dari '+questions.length+' soal.';
  document.getElementById('review').innerHTML='<h2 style="margin-top:25px">Pembahasan</h2>'+questions.map((q,i)=>`<div class="review"><b>Soal ${i+1} — <span class="${answers[i]===q.a?'correct':'wrong'}">${answers[i]===q.a?'Benar':'Belum tepat'}</span></b><p>${q.e}</p><p class="muted">Kunci: ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</p></div>`).join('');
  window.scrollTo({top:0,behavior:'smooth'});
 }
+ 
 document.getElementById('next').addEventListener('click',()=>move(1));
 </script>
 </body>
