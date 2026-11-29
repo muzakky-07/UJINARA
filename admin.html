@@ -336,7 +336,88 @@
       ' dari ' + allResults.length + ' peserta.';
   }
 
-  async function loadExams() {
+  
+async function loadExams() {
+  const examList = document.getElementById('examList');
+  examList.textContent = 'Memuat daftar ujian...';
+
+  try {
+    const { response, data } =
+      await apiRequest('/api/admin/exams');
+
+    if (!response.ok || !data.success) {
+      examList.textContent = 'Gagal memuat daftar ujian.';
+      return;
+    }
+
+    examList.innerHTML = '';
+
+    if (!data.exams || data.exams.length === 0) {
+      examList.textContent = 'Belum ada ujian yang dibuat.';
+      return;
+    }
+
+    data.exams.forEach(exam => {
+      const item = document.createElement('div');
+      item.className = 'exam-item';
+
+      const title = document.createElement('h3');
+      title.textContent = exam.title;
+
+      const detail = document.createElement('p');
+      detail.textContent =
+        exam.subject + ' • ' + exam.class_name +
+        ' • ' + exam.duration + ' menit';
+
+      const status = document.createElement('span');
+      status.className = 'status';
+
+      const isActive = Number(exam.is_active) === 1;
+      status.textContent = isActive ? 'Aktif' : 'Nonaktif';
+
+      const toggleButton = document.createElement('button');
+      toggleButton.textContent =
+        isActive ? 'Nonaktifkan Ujian' : 'Aktifkan Ujian';
+
+      toggleButton.addEventListener('click', async function() {
+        toggleButton.disabled = true;
+
+        try {
+          const { response, data } = await apiRequest(
+            '/api/admin/exams',
+            {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id: Number(exam.id),
+                is_active: isActive ? 0 : 1
+              })
+            }
+          );
+
+          if (!response.ok || !data.success) {
+            alert(data.message || 'Gagal mengubah status ujian.');
+            toggleButton.disabled = false;
+            return;
+          }
+
+          await loadExams();
+
+        } catch (error) {
+          alert('Tidak dapat menghubungi server.');
+          toggleButton.disabled = false;
+        }
+      });
+
+      item.append(title, detail, status, toggleButton);
+      examList.appendChild(item);
+    });
+
+  } catch (error) {
+    examList.textContent = 'Tidak dapat menghubungi server.';
+  }
+}
+
     const examList = document.getElementById('examList');
     examList.textContent = 'Memuat daftar ujian...';
 
