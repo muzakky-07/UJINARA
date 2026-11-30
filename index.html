@@ -2,584 +2,407 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UJINARA - Ujian Online</title>
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0b1220;
-      color: #e5e7eb;
-      min-height: 100vh;
-    }
-
-    header {
-      padding: 22px;
-      background: #111c30;
-      border-bottom: 1px solid #26344c;
-    }
-
-    .header-inner, main {
-      max-width: 850px;
-      margin: auto;
-    }
-
-    .brand {
-      font-size: 25px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      color: #60a5fa;
-    }
-
-    .tagline {
-      color: #94a3b8;
-      font-size: 13px;
-      margin-top: 5px;
-    }
-
-    main { padding: 28px 18px 50px; }
-
-    .card {
-      background: #142137;
-      border: 1px solid #293b56;
-      border-radius: 15px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-
-    h1, h2 { margin-top: 0; }
-    h1 { font-size: 25px; }
-    h2 { font-size: 20px; }
-
-    p { line-height: 1.6; color: #b8c5d8; }
-
-    label {
-      display: block;
-      margin: 18px 0 8px;
-      font-size: 14px;
-      color: #cbd5e1;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 13px;
-      border-radius: 9px;
-      border: 1px solid #40516b;
-      background: #0d192b;
-      color: white;
-      font-size: 15px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 13px 20px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #2563eb;
-      color: white;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .primary {
-      width: 100%;
-      margin-top: 22px;
-    }
-
-    .secondary { background: #334155; }
-    .danger { background: #b91c1c; }
-
-    .exam-info {
-      background: #0d192b;
-      border: 1px solid #293b56;
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 15px;
-      color: #cbd5e1;
-      line-height: 1.8;
-    }
-
-    .muted { color: #94a3b8; font-size: 13px; }
-    .hidden { display: none !important; }
-
-    .exam-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .timer {
-      background: #7f1d1d;
-      color: #fecaca;
-      padding: 11px 16px;
-      border-radius: 9px;
-      font-weight: bold;
-      font-size: 18px;
-    }
-
-    .progress {
-      height: 7px;
-      background: #293b56;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 15px 0 22px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0;
-      background: #3b82f6;
-      transition: width .2s;
-    }
-
-    .question-number {
-      color: #60a5fa;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 12px;
-    }
-
-    .question-text {
-      font-size: 18px;
-      line-height: 1.7;
-      color: white;
-      white-space: pre-wrap;
-    }
-
-    .option {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      padding: 14px;
-      margin-top: 10px;
-      border: 1px solid #40516b;
-      border-radius: 10px;
-      cursor: pointer;
-      line-height: 1.5;
-      color: #dbeafe;
-    }
-
-    .option:hover { background: #1d304d; }
-
-    .option input {
-      width: auto;
-      margin-top: 3px;
-      accent-color: #3b82f6;
-    }
-
-    .navigation {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 25px;
-    }
-
-    .navigation button { flex: 1; }
-
-    .result-score {
-      font-size: 48px;
-      font-weight: bold;
-      color: #60a5fa;
-      text-align: center;
-      margin: 25px 0;
-    }
-
-    .message {
-      padding: 13px;
-      border-radius: 9px;
-      background: #26364e;
-      color: #dbeafe;
-      margin-top: 15px;
-      line-height: 1.5;
-    }
-
-    .error {
-      background: #451a1a;
-      color: #fecaca;
-    }
-
-    footer {
-      text-align: center;
-      color: #64748b;
-      padding: 25px;
-      font-size: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UJINARA - Ujian Online</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#e5e7eb;min-height:100vh}
+header{padding:22px;background:#111c30;border-bottom:1px solid #26344c}
+.header-inner,main{max-width:850px;margin:auto}
+.brand{font-size:25px;font-weight:bold;letter-spacing:2px;color:#60a5fa}
+.tagline{color:#94a3b8;font-size:13px;margin-top:5px}
+main{padding:28px 18px 50px}
+.card{background:#142137;border:1px solid #293b56;border-radius:15px;padding:24px;margin-bottom:20px}
+h1,h2{margin-top:0}
+h1{font-size:25px}
+h2{font-size:20px}
+p{line-height:1.6;color:#b8c5d8}
+label{display:block;margin:18px 0 8px;font-size:14px;color:#cbd5e1}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #40516b;background:#0d192b;color:white;font-size:15px}
+button{border:0;border-radius:9px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer;background:#2563eb;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{width:100%;margin-top:22px}
+.secondary{background:#334155}
+.danger{background:#b91c1c}
+.exam-info{background:#0d192b;border:1px solid #293b56;border-radius:10px;padding:14px;margin-top:15px;color:#cbd5e1;line-height:1.8}
+.muted{color:#94a3b8;font-size:13px}
+.hidden{display:none!important}
+.exam-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.timer{background:#7f1d1d;color:#fecaca;padding:11px 16px;border-radius:9px;font-weight:bold;font-size:18px}
+.progress{height:7px;background:#293b56;border-radius:10px;overflow:hidden;margin:15px 0 22px}
+.progress-bar{height:100%;width:0;background:#3b82f6;transition:width .2s}
+.question-number{color:#60a5fa;font-size:14px;font-weight:bold;margin-bottom:12px}
+.question-text{font-size:18px;line-height:1.7;color:white;white-space:pre-wrap}
+.option{display:flex;gap:12px;align-items:flex-start;padding:14px;margin-top:10px;border:1px solid #40516b;border-radius:10px;cursor:pointer;line-height:1.5;color:#dbeafe}
+.option:hover{background:#1d304d}
+.option input{width:auto;margin-top:3px;accent-color:#3b82f6}
+.navigation{display:flex;justify-content:space-between;gap:10px;margin-top:25px}
+.navigation button{flex:1}
+.result-score{font-size:48px;font-weight:bold;color:#60a5fa;text-align:center;margin:25px 0}
+.message{padding:13px;border-radius:9px;background:#26364e;color:#dbeafe;margin-top:15px;line-height:1.5}
+.error{background:#451a1a;color:#fecaca}
+.review-title{margin:30px 0 15px;padding-top:22px;border-top:1px solid #40516b}
+.review-item{background:#0d192b;border:1px solid #293b56;border-radius:12px;padding:18px;margin-top:15px}
+.review-question{font-size:16px;line-height:1.7;color:white;white-space:pre-wrap;margin:12px 0}
+.review-option{padding:10px;border-radius:8px;margin-top:7px;line-height:1.5;background:#17263c;color:#cbd5e1}
+.review-option.correct{border:1px solid #16a34a;background:#123324;color:#bbf7d0}
+.review-option.wrong{border:1px solid #dc2626;background:#451a1a;color:#fecaca}
+.review-status{font-weight:bold;font-size:14px}
+.review-explanation{margin-top:15px;padding:13px;background:#1c304b;border-radius:9px;line-height:1.7;color:#dbeafe;white-space:pre-wrap}
+footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
+</style>
 </head>
-
 <body>
 
 <header>
-  <div class="header-inner">
-    <div class="brand">UJINARA</div>
-    <div class="tagline">Ujian Online Terintegrasi</div>
-  </div>
+<div class="header-inner">
+<div class="brand">UJINARA</div>
+<div class="tagline">Ujian Online Terintegrasi</div>
+</div>
 </header>
 
 <main>
+<section id="startSection" class="card">
+<h1>Selamat Datang</h1>
+<p>Silakan isi identitas dan pilih ujian yang akan kamu kerjakan.</p>
 
-  <section id="startSection" class="card">
-    <h1>Selamat Datang</h1>
-    <p>Silakan isi identitas dan pilih ujian yang akan kamu kerjakan.</p>
+<label for="studentName">Nama lengkap</label>
+<input id="studentName" type="text" placeholder="Masukkan nama lengkap">
 
-    <label for="studentName">Nama lengkap</label>
-    <input id="studentName" type="text" placeholder="Masukkan nama lengkap">
+<label for="examSelect">Pilih ujian</label>
+<select id="examSelect">
+<option value="">Memuat daftar ujian...</option>
+</select>
 
-    <label for="examSelect">Pilih ujian</label>
-    <select id="examSelect">
-      <option value="">Memuat daftar ujian...</option>
-    </select>
+<div id="examInfo" class="exam-info hidden"></div>
+<button id="startButton" class="primary" onclick="startExam()" disabled>Mulai Ujian</button>
+<div id="startMessage"></div>
+</section>
 
-    <div id="examInfo" class="exam-info hidden"></div>
+<section id="examSection" class="card hidden">
+<div class="exam-top">
+<div>
+<div class="muted" id="examSubject"></div>
+<h2 id="examTitle"></h2>
+<div class="muted" id="studentInfo"></div>
+</div>
+<div class="timer" id="timer">00:00</div>
+</div>
 
-    <button id="startButton" class="primary" onclick="startExam()" disabled>
-      Mulai Ujian
-    </button>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div id="questionArea"></div>
 
-    <div id="startMessage"></div>
-  </section>
+<div class="navigation">
+<button class="secondary" id="prevButton" onclick="moveQuestion(-1)">Sebelumnya</button>
+<button id="nextButton" onclick="moveQuestion(1)">Berikutnya</button>
+</div>
 
-  <section id="examSection" class="card hidden">
-    <div class="exam-top">
-      <div>
-        <div class="muted" id="examSubject"></div>
-        <h2 id="examTitle"></h2>
-        <div class="muted" id="studentInfo"></div>
-      </div>
-      <div class="timer" id="timer">00:00</div>
-    </div>
+<button class="danger primary" id="finishButton" onclick="confirmFinish()">Selesaikan Ujian</button>
+<div id="examMessage"></div>
+</section>
 
-    <div class="progress">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
+<section id="resultSection" class="card hidden">
+<h1 style="text-align:center">Ujian Selesai</h1>
+<p style="text-align:center">Berikut hasil dan pembahasan ujian kamu.</p>
+<div class="result-score" id="finalScore">0</div>
+<div class="exam-info" id="resultInfo"></div>
 
-    <div id="questionArea"></div>
-
-    <div class="navigation">
-      <button class="secondary" id="prevButton" onclick="moveQuestion(-1)">
-        Sebelumnya
-      </button>
-      <button id="nextButton" onclick="moveQuestion(1)">
-        Berikutnya
-      </button>
-    </div>
-
-    <button class="danger primary" id="finishButton" onclick="confirmFinish()">
-      Selesaikan Ujian
-    </button>
-
-    <div id="examMessage"></div>
-  </section>
-
-  <section id="resultSection" class="card hidden">
-    <h1 style="text-align:center">Ujian Selesai</h1>
-    <p style="text-align:center">Jawaban kamu telah diproses.</p>
-
-    <div class="result-score" id="finalScore">0</div>
-
-    <div class="exam-info" id="resultInfo"></div>
-    <div class="message">
-      Hasil ujian berhasil disimpan. Silakan hubungi pengawas jika membutuhkan informasi lebih lanjut.
-    </div>
-  </section>
-
+<h2 class="review-title">Pembahasan Soal</h2>
+<p>Periksa kembali jawabanmu dan pelajari pembahasan setiap soal berikut.</p>
+<div id="reviewArea"></div>
+</section>
 </main>
 
 <footer>UJINARA &copy; 2026</footer>
 
 <script>
-  let exams = [];
-  let selectedExam = null;
-  let questions = [];
-  let answers = {};
-  let currentQuestion = 0;
-  let remainingSeconds = 0;
-  let timerInterval = null;
-  let studentName = "";
-  let submitting = false;
+let exams=[];
+let selectedExam=null;
+let questions=[];
+let answers={};
+let currentQuestion=0;
+let remainingSeconds=0;
+let timerInterval=null;
+let studentName="";
+let submitting=false;
 
-  const examSelect = document.getElementById("examSelect");
-  const startButton = document.getElementById("startButton");
+const examSelect=document.getElementById("examSelect");
+const startButton=document.getElementById("startButton");
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]);
-  }
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,character=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[character]);
+}
 
-  function showMessage(elementId, message, isError = false) {
-    const element = document.getElementById(elementId);
-    element.className = "message" + (isError ? " error" : "");
-    element.textContent = message;
-  }
+function showMessage(elementId,message,isError=false){
+const element=document.getElementById(elementId);
+element.className="message"+(isError?" error":"");
+element.textContent=message;
+}
 
-  async function loadExams() {
-    try {
-      const response = await fetch("/api/exams", {
-        cache: "no-store"
-      });
+async function loadExams(){
+try{
+const response=await fetch("/api/exams",{cache:"no-store"});
+const data=await response.json();
 
-      const data = await response.json();
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil daftar ujian.");
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Gagal mengambil daftar ujian.");
-      }
+exams=data.exams||[];
+examSelect.innerHTML='<option value="">-- Pilih ujian --</option>';
 
-      exams = data.exams || [];
-      examSelect.innerHTML = '<option value="">-- Pilih ujian --</option>';
+if(exams.length===0){
+examSelect.innerHTML='<option value="">Belum ada ujian aktif</option>';
+showMessage("startMessage","Saat ini belum ada ujian yang tersedia.");
+return;
+}
 
-      if (exams.length === 0) {
-        examSelect.innerHTML = '<option value="">Belum ada ujian aktif</option>';
-        showMessage("startMessage", "Saat ini belum ada ujian yang tersedia.");
-        return;
-      }
+exams.forEach(exam=>{
+const option=document.createElement("option");
+option.value=exam.id;
+option.textContent=exam.title;
+examSelect.appendChild(option);
+});
 
-      exams.forEach(exam => {
-        const option = document.createElement("option");
-        option.value = exam.id;
-        option.textContent = exam.title;
-        examSelect.appendChild(option);
-      });
+}catch(error){
+examSelect.innerHTML='<option value="">Gagal memuat ujian</option>';
+showMessage("startMessage",error.message,true);
+}
+}
 
-    } catch (error) {
-      examSelect.innerHTML = '<option value="">Gagal memuat ujian</option>';
-      showMessage("startMessage", error.message, true);
-    }
-  }
+examSelect.addEventListener("change",function(){
+selectedExam=exams.find(exam=>String(exam.id)===this.value)||null;
+const info=document.getElementById("examInfo");
 
-  examSelect.addEventListener("change", function() {
-    selectedExam = exams.find(exam => String(exam.id) === this.value) || null;
+if(!selectedExam){
+info.classList.add("hidden");
+startButton.disabled=true;
+return;
+}
 
-    const info = document.getElementById("examInfo");
+info.innerHTML=`
+<strong>${escapeHTML(selectedExam.subject)}</strong><br>
+Kelas: ${escapeHTML(selectedExam.class_name)}<br>
+Durasi: ${escapeHTML(selectedExam.duration)} menit
+`;
 
-    if (!selectedExam) {
-      info.classList.add("hidden");
-      startButton.disabled = true;
-      return;
-    }
+info.classList.remove("hidden");
+startButton.disabled=false;
+});
 
-    info.innerHTML = `
-      <strong>${escapeHTML(selectedExam.subject)}</strong><br>
-      Kelas: ${escapeHTML(selectedExam.class_name)}<br>
-      Durasi: ${escapeHTML(selectedExam.duration)} menit
-    `;
+async function startExam(){
+studentName=document.getElementById("studentName").value.trim();
 
-    info.classList.remove("hidden");
-    startButton.disabled = false;
-  });
+if(!studentName){
+showMessage("startMessage","Masukkan nama lengkap terlebih dahulu.",true);
+return;
+}
 
-  async function startExam() {
-    studentName = document.getElementById("studentName").value.trim();
+if(!selectedExam){
+showMessage("startMessage","Silakan pilih ujian terlebih dahulu.",true);
+return;
+}
 
-    if (!studentName) {
-      showMessage("startMessage", "Masukkan nama lengkap terlebih dahulu.", true);
-      return;
-    }
+startButton.disabled=true;
+startButton.textContent="Memuat soal...";
 
-    if (!selectedExam) {
-      showMessage("startMessage", "Silakan pilih ujian terlebih dahulu.", true);
-      return;
-    }
+try{
+const response=await fetch(
+"/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),
+{cache:"no-store"}
+);
+const data=await response.json();
 
-    startButton.disabled = true;
-    startButton.textContent = "Memuat soal...";
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil soal.");
 
-    try {
-      const response = await fetch(
-        "/api/public-questions?exam_id=" + encodeURIComponent(selectedExam.id),
-        { cache: "no-store" }
-      );
+questions=data.questions||[];
+if(questions.length===0)throw new Error("Ujian ini belum memiliki soal.");
 
-      const data = await response.json();
+answers={};
+currentQuestion=0;
+remainingSeconds=Number(selectedExam.duration)*60;
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Gagal mengambil soal.");
-      }
+document.getElementById("examTitle").textContent=selectedExam.title;
+document.getElementById("examSubject").textContent=selectedExam.subject;
+document.getElementById("studentInfo").textContent=studentName+" | Kelas "+selectedExam.class_name;
 
-      questions = data.questions || [];
+document.getElementById("startSection").classList.add("hidden");
+document.getElementById("examSection").classList.remove("hidden");
 
-      if (questions.length === 0) {
-        throw new Error("Ujian ini belum memiliki soal.");
-      }
+renderQuestion();
+updateTimer();
 
-      answers = {};
-      currentQuestion = 0;
-      remainingSeconds = Number(selectedExam.duration) * 60;
+timerInterval=setInterval(()=>{
+remainingSeconds--;
+updateTimer();
 
-      document.getElementById("examTitle").textContent = selectedExam.title;
-      document.getElementById("examSubject").textContent = selectedExam.subject;
-      document.getElementById("studentInfo").textContent =
-        studentName + " | Kelas " + selectedExam.class_name;
+if(remainingSeconds<=0){
+clearInterval(timerInterval);
+finishExam();
+}
+},1000);
 
-      document.getElementById("startSection").classList.add("hidden");
-      document.getElementById("examSection").classList.remove("hidden");
+}catch(error){
+showMessage("startMessage",error.message,true);
+startButton.disabled=false;
+startButton.textContent="Mulai Ujian";
+}
+}
 
-      renderQuestion();
-      updateTimer();
+function renderQuestion(){
+const question=questions[currentQuestion];
+const options=[
+["A",question.option_a],
+["B",question.option_b],
+["C",question.option_c],
+["D",question.option_d],
+["E",question.option_e]
+];
 
-      timerInterval = setInterval(() => {
-        remainingSeconds--;
-        updateTimer();
+document.getElementById("questionArea").innerHTML=`
+<div class="question-number">SOAL ${currentQuestion+1} DARI ${questions.length}</div>
+<div class="question-text">${escapeHTML(question.question_text)}</div>
+<div>
+${options.map(([letter,value])=>`
+<label class="option">
+<input type="radio" name="answer" value="${letter}" ${answers[question.id]===letter?"checked":""}>
+<span><strong>${letter}.</strong> ${escapeHTML(value)}</span>
+</label>
+`).join("")}
+</div>
+`;
 
-        if (remainingSeconds <= 0) {
-          clearInterval(timerInterval);
-          finishExam();
-        }
-      }, 1000);
+document.querySelectorAll('input[name="answer"]').forEach(input=>{
+input.addEventListener("change",function(){
+answers[question.id]=this.value;
+});
+});
 
-    } catch (error) {
-      showMessage("startMessage", error.message, true);
-      startButton.disabled = false;
-      startButton.textContent = "Mulai Ujian";
-    }
-  }
+document.getElementById("prevButton").disabled=currentQuestion===0;
+document.getElementById("nextButton").disabled=currentQuestion===questions.length-1;
+document.getElementById("progressBar").style.width=((currentQuestion+1)/questions.length*100)+"%";
+}
 
-  function renderQuestion() {
-    const question = questions[currentQuestion];
-    const options = [
-      ["A", question.option_a],
-      ["B", question.option_b],
-      ["C", question.option_c],
-      ["D", question.option_d],
-      ["E", question.option_e]
-    ];
+function moveQuestion(step){
+const next=currentQuestion+step;
+if(next<0||next>=questions.length)return;
+currentQuestion=next;
+renderQuestion();
+}
 
-    document.getElementById("questionArea").innerHTML = `
-      <div class="question-number">
-        SOAL ${currentQuestion + 1} DARI ${questions.length}
-      </div>
+function updateTimer(){
+const minutes=Math.floor(remainingSeconds/60);
+const seconds=remainingSeconds%60;
+document.getElementById("timer").textContent=
+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
 
-      <div class="question-text">${escapeHTML(question.question_text)}</div>
+function confirmFinish(){
+const answered=Object.keys(answers).length;
+const unanswered=questions.length-answered;
 
-      <div>
-        ${options.map(([letter, value]) => `
-          <label class="option">
-            <input
-              type="radio"
-              name="answer"
-              value="${letter}"
-              ${answers[question.id] === letter ? "checked" : ""}
-            >
-            <span><strong>${letter}.</strong> ${escapeHTML(value)}</span>
-          </label>
-        `).join("")}
-      </div>
-    `;
+const message=unanswered>0
+?`Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`
+:"Apakah kamu yakin ingin menyelesaikan ujian?";
 
-    document.querySelectorAll('input[name="answer"]').forEach(input => {
-      input.addEventListener("change", function() {
-        answers[question.id] = this.value;
-      });
-    });
+if(confirm(message))finishExam();
+}
 
-    document.getElementById("prevButton").disabled = currentQuestion === 0;
+function renderReview(review){
+const area=document.getElementById("reviewArea");
 
-    document.getElementById("nextButton").disabled =
-      currentQuestion === questions.length - 1;
+if(!Array.isArray(review)||review.length===0){
+area.innerHTML='<div class="message">Pembahasan soal belum tersedia.</div>';
+return;
+}
 
-    document.getElementById("progressBar").style.width =
-      ((currentQuestion + 1) / questions.length * 100) + "%";
-  }
+area.innerHTML=review.map((item,index)=>{
+const options=Object.entries(item.options||{});
 
-  function moveQuestion(step) {
-    const next = currentQuestion + step;
+return `
+<div class="review-item">
+<div class="question-number">SOAL ${index+1}</div>
+<div class="review-question">${escapeHTML(item.question_text)}</div>
 
-    if (next < 0 || next >= questions.length) return;
+${options.map(([letter,value])=>{
+let className="review-option";
+if(letter===item.correct_answer)className+=" correct";
+else if(letter===item.selected_answer&&!item.is_correct)className+=" wrong";
 
-    currentQuestion = next;
-    renderQuestion();
-  }
+return `<div class="${className}">
+<strong>${letter}.</strong> ${escapeHTML(value)}
+${letter===item.correct_answer?" — Jawaban benar":""}
+${letter===item.selected_answer?" — Jawaban kamu":""}
+</div>`;
+}).join("")}
 
-  function updateTimer() {
-    const minutes = Math.floor(remainingSeconds / 60);
-    const seconds = remainingSeconds % 60;
+<p class="review-status" style="color:${item.is_correct?"#86efac":"#fca5a5"}">
+${item.is_correct?"✓ Jawaban kamu benar":"✗ Jawaban kamu salah atau belum dijawab"}
+</p>
 
-    document.getElementById("timer").textContent =
-      String(minutes).padStart(2, "0") + ":" +
-      String(seconds).padStart(2, "0");
-  }
+<div class="muted">Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}</div>
+<div class="muted">Kunci jawaban: ${escapeHTML(item.correct_answer)}</div>
 
-  function confirmFinish() {
-    const answered = Object.keys(answers).length;
-    const unanswered = questions.length - answered;
+<div class="review-explanation">
+<strong>Pembahasan:</strong><br>
+${escapeHTML(item.explanation||"Pembahasan untuk soal ini belum tersedia.")}
+</div>
+</div>
+`;
+}).join("");
+}
 
-    const message = unanswered > 0
-      ? `Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`
-      : "Apakah kamu yakin ingin menyelesaikan ujian?";
+async function finishExam(){
+if(submitting)return;
+submitting=true;
 
-    if (confirm(message)) {
-      finishExam();
-    }
-  }
+clearInterval(timerInterval);
 
-  async function finishExam() {
-    if (submitting) return;
-    submitting = true;
+document.getElementById("finishButton").disabled=true;
+document.getElementById("prevButton").disabled=true;
+document.getElementById("nextButton").disabled=true;
 
-    clearInterval(timerInterval);
+showMessage("examMessage","Sedang mengirim jawaban dan menghitung nilai...");
 
-    document.getElementById("finishButton").disabled = true;
-    document.getElementById("prevButton").disabled = true;
-    document.getElementById("nextButton").disabled = true;
+try{
+const response=await fetch("/api/submit",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+student_name:studentName,
+class_name:selectedExam.class_name,
+exam_id:selectedExam.id,
+answers:answers
+})
+});
 
-    showMessage("examMessage", "Sedang mengirim jawaban dan menghitung nilai...");
+const data=await response.json();
 
-    try {
-      const response = await fetch("/api/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          student_name: studentName,
-          class_name: selectedExam.class_name,
-          exam_id: selectedExam.id,
-          answers: answers
-        })
-      });
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengirim jawaban.");
 
-      const data = await response.json();
+document.getElementById("examSection").classList.add("hidden");
+document.getElementById("resultSection").classList.remove("hidden");
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Gagal mengirim jawaban.");
-      }
+document.getElementById("finalScore").textContent=data.score;
 
-      document.getElementById("examSection").classList.add("hidden");
-      document.getElementById("resultSection").classList.remove("hidden");
+document.getElementById("resultInfo").innerHTML=`
+Nama: ${escapeHTML(studentName)}<br>
+Ujian: ${escapeHTML(selectedExam.title)}<br>
+Mata pelajaran: ${escapeHTML(selectedExam.subject)}<br>
+Jawaban benar: ${data.correct} dari ${data.total_questions}
+`;
 
-      document.getElementById("finalScore").textContent = data.score;
+renderReview(data.review);
 
-      document.getElementById("resultInfo").innerHTML = `
-        Nama: ${escapeHTML(studentName)}<br>
-        Ujian: ${escapeHTML(selectedExam.title)}<br>
-        Mata pelajaran: ${escapeHTML(selectedExam.subject)}<br>
-        Jawaban benar: ${data.correct} dari ${data.total_questions}
-      `;
+}catch(error){
+submitting=false;
+document.getElementById("finishButton").disabled=false;
+showMessage("examMessage",error.message,true);
+}
+}
 
-    } catch (error) {
-      submitting = false;
-      document.getElementById("finishButton").disabled = false;
-      showMessage("examMessage", error.message, true);
-    }
-  }
-
-  loadExams();
+loadExams();
 </script>
-
 </body>
 </html>
