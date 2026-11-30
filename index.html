@@ -49,12 +49,54 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .review-option.correct{border:1px solid #16a34a;background:#123324;color:#bbf7d0}
 .review-option.wrong{border:1px solid #dc2626;background:#451a1a;color:#fecaca}
 .review-status{font-weight:bold;font-size:14px}
+
+/* PAPAN PERINGKAT */
+.leaderboard-section{margin-top:35px;padding-top:25px;border-top:1px solid #40516b}
+.leaderboard-heading{text-align:center;margin-bottom:22px}
+.leaderboard-heading h2{font-size:23px;margin-bottom:8px}
+.leaderboard-heading p{font-size:13px;margin:0;color:#94a3b8}
+.leaderboard-total{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:20px}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:end;margin-bottom:25px}
+.podium-card{background:#0d192b;border:1px solid #40516b;border-radius:13px;padding:18px 9px;text-align:center;min-width:0}
+.podium-card.first{border:1px solid #d6a83e;background:linear-gradient(160deg,#473817,#17263c);padding-top:25px;padding-bottom:25px}
+.podium-card.second{border-color:#94a3b8}
+.podium-card.third{border-color:#a66b42}
+.podium-medal{font-size:35px;margin-bottom:8px}
+.podium-rank{font-size:12px;color:#cbd5e1;margin-bottom:8px}
+.podium-title{font-size:12px;font-weight:bold;line-height:1.4;margin-bottom:9px;color:#f8fafc}
+.first .podium-title{color:#fcd34d}
+.second .podium-title{color:#cbd5e1}
+.third .podium-title{color:#fdba74}
+.podium-name{font-size:14px;font-weight:bold;color:white;overflow-wrap:anywhere;margin-bottom:7px}
+.podium-class{font-size:11px;color:#94a3b8;margin-bottom:10px}
+.podium-score{font-size:23px;font-weight:bold;color:#60a5fa}
+.podium-score small{font-size:11px;font-weight:normal;color:#94a3b8}
+.you-label{display:inline-block;background:#1d4ed8;color:#dbeafe;border-radius:20px;padding:4px 8px;font-size:10px;margin-top:8px}
+.leaderboard-list-title{font-size:15px;margin:25px 0 12px}
+.leaderboard-row{display:flex;align-items:center;gap:12px;padding:13px;background:#0d192b;border:1px solid #293b56;border-radius:10px;margin-top:9px}
+.leaderboard-row.is-you{border-color:#3b82f6;background:#172b49}
+.leaderboard-rank{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;background:#26364e;border-radius:9px;font-weight:bold;color:#cbd5e1}
+.leaderboard-person{flex:1;min-width:0}
+.leaderboard-person strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.leaderboard-person span{display:block;font-size:11px;color:#94a3b8;margin-top:5px}
+.leaderboard-points{font-weight:bold;color:#60a5fa;font-size:17px;white-space:nowrap}
+.leaderboard-points small{font-size:10px;color:#94a3b8;font-weight:normal}
+.leaderboard-empty{text-align:center;padding:18px;color:#94a3b8;font-size:13px}
 footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
+
 @media(max-width:500px){
 .card{padding:18px}
 h1{font-size:22px}
 .question-text{font-size:16px}
 .navigation button{padding:12px 8px;font-size:13px}
+.podium{gap:6px}
+.podium-card{padding:14px 5px}
+.podium-card.first{padding:19px 5px}
+.podium-medal{font-size:29px}
+.podium-title{font-size:10px}
+.podium-name{font-size:12px}
+.podium-score{font-size:19px}
+.leaderboard-row{gap:8px;padding:11px}
 }
 </style>
 </head>
@@ -119,6 +161,18 @@ h1{font-size:22px}
 
 <h2 class="review-title">Hasil Jawaban</h2>
 <div id="reviewArea"></div>
+
+<!-- PAPAN PERINGKAT -->
+<section class="leaderboard-section">
+<div class="leaderboard-heading">
+<h2>🏆 Papan Peringkat</h2>
+<p>Siapa yang menjadi peserta terbaik?</p>
+</div>
+
+<div id="leaderboardArea">
+<div class="leaderboard-empty">Memuat papan peringkat...</div>
+</div>
+</section>
 </section>
 </main>
 
@@ -392,6 +446,121 @@ Kunci jawaban: ${escapeHTML(item.correct_answer)}
 }).join("");
 }
 
+/* MEMUAT PAPAN PERINGKAT */
+async function loadLeaderboard(examId){
+const area=document.getElementById("leaderboardArea");
+
+area.innerHTML='<div class="leaderboard-empty">Memuat papan peringkat...</div>';
+
+try{
+const response=await fetch(
+"/api/leaderboard?exam_id="+encodeURIComponent(examId),
+{cache:"no-store"}
+);
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.message||"Gagal memuat papan peringkat.");
+}
+
+renderLeaderboard(data);
+
+}catch(error){
+area.innerHTML=`
+<div class="message error">
+Papan peringkat belum dapat dimuat: ${escapeHTML(error.message)}
+</div>
+`;
+}
+}
+
+function renderLeaderboard(data){
+const area=document.getElementById("leaderboardArea");
+const participants=data.leaderboard||[];
+
+if(participants.length===0){
+area.innerHTML='<div class="leaderboard-empty">Belum ada peserta yang menyelesaikan ujian ini.</div>';
+return;
+}
+
+const currentName=studentName.trim().toLowerCase();
+const currentClass=String(selectedExam.class_name||"").trim().toLowerCase();
+
+function isCurrentParticipant(person){
+return String(person.student_name||"").trim().toLowerCase()===currentName
+&& String(person.class_name||"").trim().toLowerCase()===currentClass;
+}
+
+function medalCard(person){
+let medal="";
+let title="";
+let className="";
+
+if(person.rank===1){
+medal="🥇";
+title="Grand Champion";
+className="first";
+}else if(person.rank===2){
+medal="🥈";
+title="Elite Achiever";
+className="second";
+}else{
+medal="🥉";
+title="Rising Star";
+className="third";
+}
+
+return `
+<div class="podium-card ${className}">
+<div class="podium-medal">${medal}</div>
+<div class="podium-rank">PERINGKAT ${person.rank}</div>
+<div class="podium-title">${title}</div>
+<div class="podium-name">${escapeHTML(person.student_name)}</div>
+<div class="podium-class">Kelas ${escapeHTML(person.class_name)}</div>
+<div class="podium-score">${escapeHTML(person.score)}<small> poin</small></div>
+${isCurrentParticipant(person)?'<div class="you-label">Kamu</div>':''}
+</div>
+`;
+}
+
+let html=`
+<div class="leaderboard-total">
+${participants.length} peserta telah menyelesaikan ujian
+</div>
+`;
+
+const topThree=participants.slice(0,3);
+const podiumOrder=[topThree[1],topThree[0],topThree[2]].filter(Boolean);
+
+html+=`
+<div class="podium">
+${podiumOrder.map(person=>medalCard(person)).join("")}
+</div>
+`;
+
+const others=participants.slice(3);
+
+if(others.length>0){
+html+=`<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>`;
+
+html+=others.map(person=>`
+<div class="leaderboard-row ${isCurrentParticipant(person)?"is-you":""}">
+<div class="leaderboard-rank">${person.rank}</div>
+<div class="leaderboard-person">
+<strong>${escapeHTML(person.student_name)}</strong>
+<span>Kelas ${escapeHTML(person.class_name)} ${isCurrentParticipant(person)?" · Kamu":""}</span>
+</div>
+<div class="leaderboard-points">
+${escapeHTML(person.score)} <small>poin</small>
+</div>
+</div>
+`).join("");
+}
+
+area.innerHTML=html;
+}
+
 async function finishExam(){
 if(submitting)return;
 
@@ -435,6 +604,7 @@ Jawaban benar: ${data.correct} dari ${data.total_questions}
 `;
 
 renderReview(data.review);
+await loadLeaderboard(selectedExam.id);
 
 }catch(error){
 submitting=false;
