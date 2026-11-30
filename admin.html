@@ -5,69 +5,299 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UJINARA — Admin Dashboard</title>
 <style>
-*{box-sizing:border-box} :root{--bg:#050b19;--side:#09152c;--panel:#0c1a32;--panel2:#10213e;--line:#203657;--text:#f3f6ff;--muted:#9aabc8;--blue:#2563eb;--purple:#7138dc;--cyan:#12c5df}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{padding:11px 16px;border:1px solid #345b9b;border-radius:9px;background:linear-gradient(115deg,#1559d5,#6735d7);color:#fff;cursor:pointer;transition:.2s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:not-allowed}input,select,textarea{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--line);background:#071327;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:#438cff}textarea{min-height:100px;resize:vertical}label{display:block;margin-bottom:7px;color:#cbd8ee;font-size:14px}.hidden{display:none!important}.muted{color:var(--muted)}hr{border:0;border-top:1px solid var(--line);margin:22px 0}.container{max-width:none;margin:0;padding:0}
-#loginPanel{max-width:430px;margin:12vh auto;background:var(--panel);padding:30px;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #0008}#loginPanel .brand{margin-bottom:22px}#loginPanel button{width:100%}#message,#examMessage,#questionMessage,#dataMessage,#bulkImportMessage{color:#67e8f9;font-size:13px}
-#dashboard{min-height:100vh}.admin-layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}.sidebar{background:linear-gradient(180deg,#0b1730,#080f22);border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:25px}.brand{display:flex;align-items:center;gap:12px;padding:8px 8px 22px;border-bottom:1px solid var(--line)}.brand-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,#1688ff,#7937ec);box-shadow:0 6px 22px #315cf466}.brand strong{font-size:22px;letter-spacing:.5px}.nav-label{font-size:10px;letter-spacing:1.5px;color:#8298bd;padding:0 12px;margin-bottom:8px}.nav-menu{display:grid;gap:6px}.nav-menu a{color:#c3d0e8;text-decoration:none;padding:12px;border-radius:9px;display:flex;align-items:center;gap:12px;font-size:14px;border:1px solid transparent}.nav-menu a:hover,.nav-menu a.active{color:white;background:linear-gradient(100deg,#174fc5,#4824b5);border-color:#3868e9}.sidebar-note{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.sidebar-note p{margin:8px 0}.main-area{min-width:0}.topbar{height:76px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#071124;position:sticky;top:0;z-index:5}.topbar h2{font-size:19px;margin:0}.admin-profile{color:#cbd5e1;font-size:13px}.content{padding:28px;max-width:1600px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.welcome h1{font-size:25px;margin:0 0 8px}.welcome p{margin:0;color:var(--muted)}.date-card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 17px;color:#cbd5e1;font-size:13px;white-space:nowrap}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}.stat-card{background:linear-gradient(135deg,#10264b,#0c1930);padding:20px;border-radius:14px;border:1px solid #1b3b6d;min-width:0;box-shadow:0 8px 25px #0002}.stat-card:nth-child(2){background:linear-gradient(135deg,#29205c,#11172f);border-color:#45327d}.stat-card:nth-child(3){background:linear-gradient(135deg,#07384a,#0c1930);border-color:#126079}.stat-card:nth-child(4){background:linear-gradient(135deg,#421d46,#17152d);border-color:#67305f}.stat-card p{color:#bdcbe3;margin:0 0 12px;font-size:13px}.stat-card h2{font-size:30px;margin:0;color:white}.panel{background:linear-gradient(145deg,#0d1b33,#091529);padding:23px;border-radius:13px;margin-bottom:20px;border:1px solid var(--line);box-shadow:0 8px 25px #0002;min-width:0}.panel h2{font-size:19px;margin:0 0 10px}.panel h3{font-size:16px}.form-grid,.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:13px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}th{background:#132441;color:#cbd8f1}td{color:#dce6f8}.question-item,.exam-item{border:1px solid var(--line);border-radius:11px;padding:16px;margin-top:12px;background:#0b1930}.question-item p{margin:7px 0}.question-options{color:#b7c5df;font-size:14px}.question-answer{color:#4ade80;font-weight:bold}.question-explanation{color:#cbd5e1;background:#132441;padding:12px;border-radius:8px;white-space:pre-wrap}.exam-item h3{margin:0 0 8px}.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#064e3b;color:#6ee7b7;font-size:12px;margin-right:10px}.exam-item button{margin-top:10px}#bulkImportBox{margin-top:18px;padding:17px;border:1px solid #24558a;border-radius:11px;background:#0b2340}.footer{text-align:center;padding:15px;color:var(--muted);font-size:12px}
+*{box-sizing:border-box}
+:root{--bg:#050b19;--side:#09152c;--panel:#0c1a32;--panel2:#10213e;--line:#203657;--text:#f3f6ff;--muted:#9aabc8}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{padding:11px 16px;border:1px solid #345b9b;border-radius:9px;background:linear-gradient(115deg,#1559d5,#6735d7);color:#fff;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--line);background:#071327;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#438cff}
+textarea{min-height:100px;resize:vertical}
+label{display:block;margin-bottom:7px;color:#cbd8ee;font-size:14px}
+.hidden{display:none!important}.muted{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.container{max-width:none;margin:0;padding:0}
+#loginPanel{max-width:430px;margin:12vh auto;background:var(--panel);padding:30px;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #0008}
+#loginPanel .brand{margin-bottom:22px}#loginPanel button{width:100%}
+#message,#examMessage,#questionMessage,#dataMessage{color:#67e8f9;font-size:13px}
+#dashboard{min-height:100vh}
+.admin-layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.sidebar{background:linear-gradient(180deg,#0b1730,#080f22);border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 8px 22px;border-bottom:1px solid var(--line)}
+.brand-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,#1688ff,#7937ec);box-shadow:0 6px 22px #315cf466}
+.brand strong{font-size:22px;letter-spacing:.5px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#8298bd;padding:0 12px;margin-bottom:8px}
+.nav-menu{display:grid;gap:6px}
+.nav-menu a{color:#c3d0e8;text-decoration:none;padding:12px;border-radius:9px;display:flex;align-items:center;gap:12px;font-size:14px;border:1px solid transparent}
+.nav-menu a:hover,.nav-menu a.active{color:white;background:linear-gradient(100deg,#174fc5,#4824b5);border-color:#3868e9}
+.sidebar-note{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+.sidebar-note p{margin:8px 0}
+.main-area{min-width:0}
+.topbar{height:76px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#071124;position:sticky;top:0;z-index:5}
+.topbar h2{font-size:19px;margin:0}.admin-profile{color:#cbd5e1;font-size:13px}
+.content{padding:28px;max-width:1600px;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}
+.welcome h1{font-size:25px;margin:0 0 8px}.welcome p{margin:0;color:var(--muted)}
+.date-card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 17px;color:#cbd5e1;font-size:13px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat-card{background:linear-gradient(135deg,#10264b,#0c1930);padding:20px;border-radius:14px;border:1px solid #1b3b6d;min-width:0;box-shadow:0 8px 25px #0002}
+.stat-card:nth-child(2){background:linear-gradient(135deg,#29205c,#11172f);border-color:#45327d}
+.stat-card:nth-child(3){background:linear-gradient(135deg,#07384a,#0c1930);border-color:#126079}
+.stat-card:nth-child(4){background:linear-gradient(135deg,#421d46,#17152d);border-color:#67305f}
+.stat-card p{color:#bdcbe3;margin:0 0 12px;font-size:13px}.stat-card h2{font-size:30px;margin:0;color:white}
+.panel{background:linear-gradient(145deg,#0d1b33,#091529);padding:23px;border-radius:13px;margin-bottom:20px;border:1px solid var(--line);box-shadow:0 8px 25px #0002;min-width:0}
+.panel h2{font-size:19px;margin:0 0 10px}.panel h3{font-size:16px}
+.form-grid,.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#132441;color:#cbd8f1}td{color:#dce6f8}
+.question-item,.exam-item{border:1px solid var(--line);border-radius:11px;padding:16px;margin-top:12px;background:#0b1930}
+.question-item p{margin:7px 0}.question-options{color:#b7c5df;font-size:14px}
+.question-answer{color:#4ade80;font-weight:bold}
+.question-explanation{color:#cbd5e1;background:#132441;padding:12px;border-radius:8px;white-space:pre-wrap}
+.exam-item h3{margin:0 0 8px}.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#064e3b;color:#6ee7b7;font-size:12px;margin-right:10px}
+.exam-item button{margin-top:10px}.footer{text-align:center;padding:15px;color:var(--muted);font-size:12px}
 @media(max-width:950px){.admin-layout{grid-template-columns:190px minmax(0,1fr)}.content{padding:20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.admin-layout{grid-template-columns:1fr}.sidebar{padding:12px;gap:12px}.brand{padding:5px 8px 12px}.sidebar-note{display:none}.nav-menu{display:flex;overflow-x:auto}.nav-menu a{white-space:nowrap;padding:10px}.nav-label{display:none}.topbar{height:60px;padding:0 16px}.content{padding:15px}.welcome{display:block}.date-card{margin-top:15px}.stats{gap:10px}.stat-card{padding:15px}.stat-card h2{font-size:25px}.form-grid,.filters{grid-template-columns:1fr}.panel{padding:17px}}
 </style>
 </head>
 <body>
 <div class="container">
-<section class="panel" id="loginPanel"><div class="brand"><div class="brand-icon">🎓</div><strong>UJINARA</strong></div><h2>Login Administrator</h2><p class="muted">Masuk untuk mengelola platform ujian.</p><form id="loginForm"><input type="password" id="password" placeholder="Kata sandi admin" required><br><br><button type="submit">Masuk ke Dashboard</button></form><p id="message"></p></section>
-<section id="dashboard" class="hidden"><div class="admin-layout">
-<aside class="sidebar"><div class="brand"><div class="brand-icon">🎓</div><strong>UJINARA</strong></div><div><div class="nav-label">MENU UTAMA</div><nav class="nav-menu"><a href="#overview" class="active">⌂ Dashboard</a></nav></div><div><div class="nav-label">MANAJEMEN</div><nav class="nav-menu"><a href="#examManagement">▣ Kelola Ujian</a><a href="#questionManagement">▤ Kelola Soal</a><a href="#resultsManagement">♟ Hasil Ujian</a></nav></div><div class="sidebar-note"><strong>UJINARA ADMIN</strong><p>Panel pengelolaan latihan ujian.</p><span>Versi 1.0.0</span></div></aside>
-<main class="main-area"><div class="topbar"><h2>Dashboard</h2><div class="admin-profile">◉ Administrator · Super Admin</div></div><div class="content">
+<section class="panel" id="loginPanel">
+  <div class="brand"><div class="brand-icon">🎓</div><strong>UJINARA</strong></div>
+  <h2>Login Administrator</h2><p class="muted">Masuk untuk mengelola platform ujian.</p>
+  <form id="loginForm"><input type="password" id="password" placeholder="Kata sandi admin" required><br><br><button type="submit">Masuk ke Dashboard</button></form>
+  <p id="message"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="admin-layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">🎓</div><strong>UJINARA</strong></div>
+  <div><div class="nav-label">MENU UTAMA</div><nav class="nav-menu"><a href="#overview" class="active">⌂ Dashboard</a></nav></div>
+  <div><div class="nav-label">MANAJEMEN</div><nav class="nav-menu"><a href="#examManagement">▣ Kelola Ujian</a><a href="#questionManagement">▤ Kelola Soal</a><a href="#resultsManagement">♟ Hasil Ujian</a></nav></div>
+  <div class="sidebar-note"><strong>UJINARA ADMIN</strong><p>Panel pengelolaan latihan ujian.</p><span>Versi 1.0.0</span></div>
+</aside>
+<main class="main-area">
+<div class="topbar"><h2>Dashboard</h2><div class="admin-profile">◉ Administrator · Super Admin</div></div>
+<div class="content">
 <div class="welcome" id="overview"><div><h1>Selamat datang kembali, Administrator! 👋</h1><p>Kelola ujian dan pantau aktivitas UJINARA dengan mudah.</p></div><div class="date-card">🛡️ Panel Administrator<br><br>UJINARA Online</div></div>
-<div class="stats"><div class="stat-card"><p>Total Peserta</p><h2 id="totalParticipants">0</h2></div><div class="stat-card"><p>Rata-rata Nilai</p><h2 id="averageScore">0</h2></div><div class="stat-card"><p>Nilai Tertinggi</p><h2 id="highestScore">0</h2></div><div class="stat-card"><p>Nilai Terendah</p><h2 id="lowestScore">0</h2></div></div>
-<section class="panel" id="examManagement"><h2>▣ Manajemen Ujian</h2><p class="muted">Buat dan kelola daftar ujian UJINARA.</p><form id="examForm"><label>Nama Ujian</label><input id="examTitle" placeholder="Contoh: Latihan Semester Ganjil — Kimia" required><div class="form-grid"><div><label>Mata Pelajaran</label><input id="examSubject" placeholder="Contoh: Kimia" required></div><div><label>Kelas</label><input id="examClass" placeholder="Contoh: XII" required></div><div><label>Durasi (menit)</label><input id="examDuration" type="number" min="1" max="600" value="60" required></div></div><button type="submit" id="saveExamButton">+ Tambah Ujian</button></form><p id="examMessage"></p><hr><h3>Daftar Ujian</h3><button type="button" id="refreshExams">↻ Muat Ulang Ujian</button><div id="examList"></div></section>
-<section class="panel" id="questionManagement"><h2>▤ Manajemen Soal</h2><p class="muted">Tambahkan dan kelola soal pilihan ganda beserta pembahasannya.</p><form id="questionForm"><label for="questionExamId">Pilih Ujian</label><select id="questionExamId" required><option value="">Memuat daftar ujian...</option></select><p><label for="questionText">Pertanyaan</label></p><textarea id="questionText" placeholder="Tulis pertanyaan di sini..." required></textarea><div class="form-grid"><div><label for="optionA">Pilihan A</label><input id="optionA" required placeholder="Jawaban A"></div><div><label for="optionB">Pilihan B</label><input id="optionB" required placeholder="Jawaban B"></div><div><label for="optionC">Pilihan C</label><input id="optionC" required placeholder="Jawaban C"></div><div><label for="optionD">Pilihan D</label><input id="optionD" required placeholder="Jawaban D"></div><div><label for="optionE">Pilihan E</label><input id="optionE" required placeholder="Jawaban E"></div><div><label for="correctAnswer">Kunci Jawaban</label><select id="correctAnswer" required><option value="">Pilih kunci jawaban</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></div></div><p><label for="explanation">Pembahasan Jawaban</label></p><textarea id="explanation" placeholder="Jelaskan mengapa jawaban tersebut benar. Boleh dikosongkan dahulu."></textarea><button type="submit" id="saveQuestionButton">+ Simpan Soal</button></form><p id="questionMessage"></p><div id="bulkImportBox"><h3>Import Soal Massal Biologi</h3><p class="muted">Masukkan 25 soal Biologi sekaligus. Soal yang sudah ada dengan teks pertanyaan sama akan dilewati.</p><button type="button" id="bulkImportBiologyButton">Impor 25 Soal Biologi Sekaligus</button><p id="bulkImportMessage" aria-live="polite"></p></div><hr><h3>Daftar Soal</h3><div id="questionList" class="muted">Pilih ujian untuk melihat soalnya.</div></section>
-<section class="panel" id="resultsManagement"><h2>♟ Data Hasil Ujian</h2><p class="muted">Pantau nilai dan hasil latihan peserta.</p><button id="refreshButton">↻ Muat Ulang Nilai</button><div class="filters"><input type="search" id="searchName" placeholder="Cari nama peserta..."><select id="classFilter"><option value="">Semua Kelas</option></select><select id="subjectFilter"><option value="">Semua Mata Pelajaran</option></select></div><p id="dataMessage"></p><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Peserta</th><th>Kelas</th><th>Mata Pelajaran</th><th>Nilai</th><th>Jumlah Soal</th><th>Waktu</th></tr></thead><tbody id="resultsBody"></tbody></table></div></section>
-<div class="footer">© 2026 UJINARA. All rights reserved.</div></div></main></div></section></div>
+<div class="stats">
+  <div class="stat-card"><p>Total Peserta</p><h2 id="totalParticipants">0</h2></div>
+  <div class="stat-card"><p>Rata-rata Nilai</p><h2 id="averageScore">0</h2></div>
+  <div class="stat-card"><p>Nilai Tertinggi</p><h2 id="highestScore">0</h2></div>
+  <div class="stat-card"><p>Nilai Terendah</p><h2 id="lowestScore">0</h2></div>
+</div>
+<section class="panel" id="examManagement">
+  <h2>▣ Manajemen Ujian</h2><p class="muted">Buat dan kelola daftar ujian UJINARA.</p>
+  <form id="examForm">
+    <label>Nama Ujian</label><input id="examTitle" placeholder="Contoh: Latihan Semester Ganjil — Kimia" required>
+    <div class="form-grid">
+      <div><label>Mata Pelajaran</label><input id="examSubject" placeholder="Contoh: Kimia" required></div>
+      <div><label>Kelas</label><input id="examClass" placeholder="Contoh: XII" required></div>
+      <div><label>Durasi (menit)</label><input id="examDuration" type="number" min="1" max="600" value="60" required></div>
+    </div>
+    <button type="submit" id="saveExamButton">+ Tambah Ujian</button>
+  </form>
+  <p id="examMessage"></p><hr><h3>Daftar Ujian</h3>
+  <button type="button" id="refreshExams">↻ Muat Ulang Ujian</button><div id="examList"></div>
+</section>
+<section class="panel" id="questionManagement">
+  <h2>▤ Manajemen Soal</h2><p class="muted">Tambahkan dan kelola soal pilihan ganda beserta pembahasannya.</p>
+  <form id="questionForm">
+    <label for="questionExamId">Pilih Ujian</label><select id="questionExamId" required><option value="">Memuat daftar ujian...</option></select>
+    <p><label for="questionText">Pertanyaan</label></p><textarea id="questionText" placeholder="Tulis pertanyaan di sini..." required></textarea>
+    <div class="form-grid">
+      <div><label for="optionA">Pilihan A</label><input id="optionA" required placeholder="Jawaban A"></div>
+      <div><label for="optionB">Pilihan B</label><input id="optionB" required placeholder="Jawaban B"></div>
+      <div><label for="optionC">Pilihan C</label><input id="optionC" required placeholder="Jawaban C"></div>
+      <div><label for="optionD">Pilihan D</label><input id="optionD" required placeholder="Jawaban D"></div>
+      <div><label for="optionE">Pilihan E</label><input id="optionE" required placeholder="Jawaban E"></div>
+      <div><label for="correctAnswer">Kunci Jawaban</label><select id="correctAnswer" required><option value="">Pilih kunci jawaban</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></div>
+    </div>
+    <p><label for="explanation">Pembahasan Jawaban</label></p><textarea id="explanation" placeholder="Jelaskan mengapa jawaban tersebut benar. Boleh dikosongkan dahulu."></textarea>
+    <button type="submit" id="saveQuestionButton">+ Simpan Soal</button>
+  </form>
+  <p id="questionMessage"></p><hr><h3>Daftar Soal</h3><div id="questionList" class="muted">Pilih ujian untuk melihat soalnya.</div>
+</section>
+<section class="panel" id="resultsManagement">
+  <h2>♟ Data Hasil Ujian</h2><p class="muted">Pantau nilai dan hasil latihan peserta.</p>
+  <button id="refreshButton">↻ Muat Ulang Nilai</button>
+  <div class="filters"><input type="search" id="searchName" placeholder="Cari nama peserta..."><select id="classFilter"><option value="">Semua Kelas</option></select><select id="subjectFilter"><option value="">Semua Mata Pelajaran</option></select></div>
+  <p id="dataMessage"></p>
+  <div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Peserta</th><th>Kelas</th><th>Mata Pelajaran</th><th>Nilai</th><th>Jumlah Soal</th><th>Waktu</th></tr></thead><tbody id="resultsBody"></tbody></table></div>
+</section>
+<div class="footer">© 2026 UJINARA. All rights reserved.</div>
+</div></main></div></section></div>
 <script>
-const loginForm=document.getElementById('loginForm');const passwordInput=document.getElementById('password');const message=document.getElementById('message');const dashboard=document.getElementById('dashboard');const searchName=document.getElementById('searchName');const classFilter=document.getElementById('classFilter');const subjectFilter=document.getElementById('subjectFilter');const resultsBody=document.getElementById('resultsBody');const dataMessage=document.getElementById('dataMessage');let adminPassword='';let allResults=[];
-async function apiRequest(url,options={}){const response=await fetch(url,{...options,headers:{'Authorization':'Bearer '+adminPassword,...(options.headers||{})}});const data=await response.json();return{response,data}}
-async function loadResults(){dataMessage.textContent='Memuat data nilai...';try{const{response,data}=await apiRequest('/api/admin/results');if(!response.ok||!data.success){dataMessage.textContent='Gagal mengambil data nilai.';return false}allResults=data.results||[];fillFilters();renderDashboard();return true}catch(error){dataMessage.textContent='Tidak dapat menghubungi server.';return false}}
-function fillFilters(){const classes=[...new Set(allResults.map(item=>item.class_name))].filter(Boolean).sort();const subjects=[...new Set(allResults.map(item=>item.subject))].filter(Boolean).sort();classFilter.innerHTML='<option value="">Semua Kelas</option>';subjectFilter.innerHTML='<option value="">Semua Mata Pelajaran</option>';classes.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;classFilter.appendChild(option)});subjects.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;subjectFilter.appendChild(option)})}
-function renderDashboard(){const keyword=searchName.value.toLowerCase();const selectedClass=classFilter.value;const selectedSubject=subjectFilter.value;const filtered=allResults.filter(item=>String(item.student_name||'').toLowerCase().includes(keyword)&&(!selectedClass||item.class_name===selectedClass)&&(!selectedSubject||item.subject===selectedSubject));const scores=filtered.map(item=>Number(item.score)||0);document.getElementById('totalParticipants').textContent=filtered.length;document.getElementById('averageScore').textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'0';document.getElementById('highestScore').textContent=scores.length?Math.max(...scores):'0';document.getElementById('lowestScore').textContent=scores.length?Math.min(...scores):'0';resultsBody.innerHTML='';filtered.forEach((item,index)=>{const row=document.createElement('tr');[index+1,item.student_name,item.class_name,item.subject,item.score,item.total_questions,item.created_at].forEach(value=>{const cell=document.createElement('td');cell.textContent=value??'-';row.appendChild(cell)});resultsBody.appendChild(row)});dataMessage.textContent='Menampilkan '+filtered.length+' dari '+allResults.length+' peserta.'}
-async function loadExams(){const examList=document.getElementById('examList');examList.textContent='Memuat daftar ujian...';try{const{response,data}=await apiRequest('/api/admin/exams');if(!response.ok||!data.success){examList.textContent='Gagal memuat daftar ujian.';return}const questionExamSelect=document.getElementById('questionExamId');const previousExamId=questionExamSelect.value;questionExamSelect.innerHTML='<option value="">Pilih ujian</option>';(data.exams||[]).forEach(exam=>{const option=document.createElement('option');option.value=exam.id;option.textContent=exam.title+' ('+(Number(exam.is_active)===1?'Aktif':'Nonaktif')+')';questionExamSelect.appendChild(option)});if(previousExamId&&(data.exams||[]).some(exam=>String(exam.id)===previousExamId))questionExamSelect.value=previousExamId;examList.innerHTML='';if(!data.exams||data.exams.length===0){examList.textContent='Belum ada ujian yang dibuat.';return}data.exams.forEach(exam=>{const item=document.createElement('div');item.className='exam-item';const title=document.createElement('h3');title.textContent=exam.title;const detail=document.createElement('p');detail.textContent=exam.subject+' • '+exam.class_name+' • '+exam.duration+' menit';const status=document.createElement('span');status.className='status';status.textContent=Number(exam.is_active)===1?'Aktif':'Nonaktif';const toggle=document.createElement('button');toggle.type='button';toggle.textContent=Number(exam.is_active)===1?'Nonaktifkan Ujian':'Aktifkan Ujian';toggle.addEventListener('click',async()=>{toggle.disabled=true;try{const nextStatus=Number(exam.is_active)===1?0:1;const{response,data}=await apiRequest('/api/admin/exams',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:exam.id,is_active:nextStatus})});if(!response.ok||!data.success){alert('Gagal mengubah status ujian.');toggle.disabled=false;return}await loadExams()}catch(error){alert('Tidak dapat menghubungi server.');toggle.disabled=false}});item.append(title,detail,status,toggle);examList.appendChild(item)})}catch(error){examList.textContent='Tidak dapat menghubungi server.'}}
-async function loadQuestions(){const examId=document.getElementById('questionExamId').value;const questionList=document.getElementById('questionList');if(!examId){questionList.textContent='Pilih ujian untuk melihat soalnya.';return}questionList.textContent='Memuat daftar soal...';try{const{response,data}=await apiRequest('/api/admin/questions?exam_id='+encodeURIComponent(examId));if(!response.ok||!data.success){questionList.textContent=data.message||'Gagal memuat daftar soal.';return}questionList.innerHTML='';if(!data.questions||data.questions.length===0){questionList.textContent='Belum ada soal untuk ujian ini.';return}data.questions.forEach((question,index)=>{const item=document.createElement('div');item.className='question-item';const title=document.createElement('strong');title.textContent='Soal '+(index+1)+': '+question.question_text;const options=document.createElement('div');options.className='question-options';['A','B','C','D','E'].forEach(letter=>{const line=document.createElement('p');line.textContent=letter+'. '+question['option_'+letter.toLowerCase()];options.appendChild(line)});const answer=document.createElement('p');answer.className='question-answer';answer.textContent='Kunci jawaban: '+question.correct_answer;const explanation=document.createElement('p');explanation.className='question-explanation';explanation.textContent='Pembahasan: '+(question.explanation||'Belum ada pembahasan.');item.append(title,options,answer,explanation);questionList.appendChild(item)})}catch(error){questionList.textContent='Tidak dapat menghubungi server.'}}
+const loginForm=document.getElementById('loginForm');
+const passwordInput=document.getElementById('password');
+const message=document.getElementById('message');
+const dashboard=document.getElementById('dashboard');
+const searchName=document.getElementById('searchName');
+const classFilter=document.getElementById('classFilter');
+const subjectFilter=document.getElementById('subjectFilter');
+const resultsBody=document.getElementById('resultsBody');
+const dataMessage=document.getElementById('dataMessage');
+let adminPassword='';
+let allResults=[];
+
+async function apiRequest(url,options={}){
+  const response=await fetch(url,{...options,headers:{'Authorization':'Bearer '+adminPassword,...(options.headers||{})}});
+  const data=await response.json();
+  return{response,data};
+}
+async function loadResults(){
+  dataMessage.textContent='Memuat data nilai...';
+  try{
+    const{response,data}=await apiRequest('/api/admin/results');
+    if(!response.ok||!data.success){dataMessage.textContent='Gagal mengambil data nilai.';return false}
+    allResults=data.results||[];fillFilters();renderDashboard();return true;
+  }catch(error){dataMessage.textContent='Tidak dapat menghubungi server.';return false}
+}
+function fillFilters(){
+  const classes=[...new Set(allResults.map(item=>item.class_name))].filter(Boolean).sort();
+  const subjects=[...new Set(allResults.map(item=>item.subject))].filter(Boolean).sort();
+  classFilter.innerHTML='<option value="">Semua Kelas</option>';
+  subjectFilter.innerHTML='<option value="">Semua Mata Pelajaran</option>';
+  classes.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;classFilter.appendChild(option)});
+  subjects.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;subjectFilter.appendChild(option)});
+}
+function renderDashboard(){
+  const keyword=searchName.value.toLowerCase();
+  const selectedClass=classFilter.value;
+  const selectedSubject=subjectFilter.value;
+  const filtered=allResults.filter(item=>String(item.student_name||'').toLowerCase().includes(keyword)&&(!selectedClass||item.class_name===selectedClass)&&(!selectedSubject||item.subject===selectedSubject));
+  const scores=filtered.map(item=>Number(item.score)||0);
+  document.getElementById('totalParticipants').textContent=filtered.length;
+  document.getElementById('averageScore').textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'0';
+  document.getElementById('highestScore').textContent=scores.length?Math.max(...scores):'0';
+  document.getElementById('lowestScore').textContent=scores.length?Math.min(...scores):'0';
+  resultsBody.innerHTML='';
+  filtered.forEach((item,index)=>{
+    const row=document.createElement('tr');
+    [index+1,item.student_name,item.class_name,item.subject,item.score,item.total_questions,item.created_at].forEach(value=>{const cell=document.createElement('td');cell.textContent=value??'-';row.appendChild(cell)});
+    resultsBody.appendChild(row);
+  });
+  dataMessage.textContent='Menampilkan '+filtered.length+' dari '+allResults.length+' peserta.';
+}
+async function loadExams(){
+  const examList=document.getElementById('examList');
+  examList.textContent='Memuat daftar ujian...';
+  try{
+    const{response,data}=await apiRequest('/api/admin/exams');
+    if(!response.ok||!data.success){examList.textContent='Gagal memuat daftar ujian.';return}
+    const questionExamSelect=document.getElementById('questionExamId');
+    const previousExamId=questionExamSelect.value;
+    questionExamSelect.innerHTML='<option value="">Pilih ujian</option>';
+    (data.exams||[]).forEach(exam=>{
+      const option=document.createElement('option');
+      option.value=exam.id;
+      option.textContent=exam.title+' ('+(Number(exam.is_active)===1?'Aktif':'Nonaktif')+')';
+      questionExamSelect.appendChild(option);
+    });
+    if(previousExamId&&(data.exams||[]).some(exam=>String(exam.id)===previousExamId))questionExamSelect.value=previousExamId;
+    examList.innerHTML='';
+    if(!data.exams||data.exams.length===0){examList.textContent='Belum ada ujian yang dibuat.';return}
+    data.exams.forEach(exam=>{
+      const item=document.createElement('div');item.className='exam-item';
+      const title=document.createElement('h3');title.textContent=exam.title;
+      const detail=document.createElement('p');detail.textContent=exam.subject+' • '+exam.class_name+' • '+exam.duration+' menit';
+      const status=document.createElement('span');status.className='status';status.textContent=Number(exam.is_active)===1?'Aktif':'Nonaktif';
+      const toggle=document.createElement('button');toggle.type='button';toggle.textContent=Number(exam.is_active)===1?'Nonaktifkan Ujian':'Aktifkan Ujian';
+      toggle.addEventListener('click',async()=>{
+        toggle.disabled=true;
+        try{
+          const nextStatus=Number(exam.is_active)===1?0:1;
+          const{response,data}=await apiRequest('/api/admin/exams',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:exam.id,is_active:nextStatus})});
+          if(!response.ok||!data.success){alert('Gagal mengubah status ujian.');toggle.disabled=false;return}
+          await loadExams();
+        }catch(error){alert('Tidak dapat menghubungi server.');toggle.disabled=false}
+      });
+      item.append(title,detail,status,toggle);examList.appendChild(item);
+    });
+  }catch(error){examList.textContent='Tidak dapat menghubungi server.'}
+}
+async function loadQuestions(){
+  const examId=document.getElementById('questionExamId').value;
+  const questionList=document.getElementById('questionList');
+  if(!examId){questionList.textContent='Pilih ujian untuk melihat soalnya.';return}
+  questionList.textContent='Memuat daftar soal...';
+  try{
+    const{response,data}=await apiRequest('/api/admin/questions?exam_id='+encodeURIComponent(examId));
+    if(!response.ok||!data.success){questionList.textContent=data.message||'Gagal memuat daftar soal.';return}
+    questionList.innerHTML='';
+    if(!data.questions||data.questions.length===0){questionList.textContent='Belum ada soal untuk ujian ini.';return}
+    data.questions.forEach((question,index)=>{
+      const item=document.createElement('div');item.className='question-item';
+      const title=document.createElement('strong');title.textContent='Soal '+(index+1)+': '+question.question_text;
+      const options=document.createElement('div');options.className='question-options';
+      ['A','B','C','D','E'].forEach(letter=>{const line=document.createElement('p');line.textContent=letter+'. '+question['option_'+letter.toLowerCase()];options.appendChild(line)});
+      const answer=document.createElement('p');answer.className='question-answer';answer.textContent='Kunci jawaban: '+question.correct_answer;
+      const explanation=document.createElement('p');explanation.className='question-explanation';explanation.textContent='Pembahasan: '+(question.explanation||'Belum ada pembahasan.');
+      item.append(title,options,answer,explanation);questionList.appendChild(item);
+    });
+  }catch(error){questionList.textContent='Tidak dapat menghubungi server.'}
+}
 document.getElementById('questionExamId').addEventListener('change',loadQuestions);
-const biologyQuestions=[
-{question_text:'Enzim berperan sebagai biokatalis dalam reaksi metabolisme. Peran utama enzim dalam mempercepat reaksi kimia adalah ....',option_a:'Meningkatkan energi aktivasi reaksi',option_b:'Menurunkan energi aktivasi reaksi',option_c:'Mengubah hasil akhir reaksi',option_d:'Meningkatkan suhu lingkungan reaksi',option_e:'Mengubah seluruh substrat menjadi energi panas',correct_answer:'B'},
-{question_text:'Dalam proses respirasi sel, terbentuk hidrogen peroksida (H₂O₂) yang bersifat racun bagi sel. Enzim yang berfungsi menguraikan senyawa tersebut menjadi air dan oksigen adalah ....',option_a:'Amilase',option_b:'Lipase',option_c:'Katalase',option_d:'Pepsin',option_e:'Ptialin',correct_answer:'C'},
-{question_text:'Seorang siswa melakukan percobaan menggunakan larutan amilum dan enzim ptialin pada suhu yang berbeda. Aktivitas enzim paling tinggi terjadi pada suhu sekitar 37°C. Ketika suhu dinaikkan hingga 80°C, aktivitas enzim menurun drastis. Kesimpulan yang tepat adalah ....',option_a:'Suhu tinggi selalu meningkatkan aktivitas enzim',option_b:'Enzim ptialin bekerja optimal pada suhu 80°C',option_c:'Suhu memengaruhi aktivitas enzim dan suhu terlalu tinggi dapat menyebabkan denaturasi',option_d:'Enzim tidak dipengaruhi oleh perubahan suhu',option_e:'Suhu rendah menyebabkan enzim kehilangan seluruh substratnya',correct_answer:'C'},
-{question_text:'Pada percobaan fermentasi alkohol, larutan gula dan ragi menghasilkan gas yang dialirkan ke dalam air kapur. Setelah beberapa saat, air kapur berubah menjadi keruh karena terbentuk endapan putih. Endapan tersebut terbentuk akibat reaksi antara ....',option_a:'Oksigen dan air',option_b:'Karbon dioksida dan kalsium hidroksida',option_c:'Nitrogen dan kalsium karbonat',option_d:'Etanol dan oksigen',option_e:'Glukosa dan air',correct_answer:'B'},
-{question_text:'Perhatikan deskripsi bagian kloroplas berikut. Bagian X adalah tumpukan kantong tilakoid yang disebut grana, sedangkan bagian Y adalah cairan yang mengisi ruang di dalam kloroplas. Proses fotosintesis yang berlangsung pada bagian X dan Y secara berurutan adalah ....',option_a:'Siklus Calvin dan glikolisis',option_b:'Reaksi terang dan siklus Calvin',option_c:'Respirasi aerob dan reaksi terang',option_d:'Fermentasi dan siklus Calvin',option_e:'Siklus Krebs dan reaksi terang',correct_answer:'B'},
-{question_text:'Fotosintesis berlangsung melalui dua tahap utama, yaitu reaksi terang dan reaksi gelap. Pernyataan yang benar mengenai hasil kedua tahap tersebut adalah ....',option_a:'Reaksi terang menghasilkan ATP, NADPH, dan O₂',option_b:'Reaksi terang menghasilkan glukosa secara langsung',option_c:'Reaksi gelap menghasilkan oksigen dari pemecahan air',option_d:'Reaksi gelap tidak membutuhkan energi',option_e:'Reaksi terang berlangsung di stroma kloroplas',correct_answer:'A'},
-{question_text:'Urutan tahapan respirasi aerob yang benar hingga menghasilkan karbon dioksida, air, dan ATP adalah ....',option_a:'Siklus Krebs – glikolisis – transpor elektron – dekarboksilasi oksidatif',option_b:'Glikolisis – dekarboksilasi oksidatif – siklus Krebs – transpor elektron',option_c:'Transpor elektron – glikolisis – siklus Krebs – fermentasi',option_d:'Glikolisis – fermentasi – siklus Krebs – transpor elektron',option_e:'Dekarboksilasi oksidatif – fermentasi – glikolisis – siklus Krebs',correct_answer:'B'},
-{question_text:'Sebelum memasuki siklus Krebs, asam piruvat hasil glikolisis mengalami proses dekarboksilasi oksidatif. Senyawa yang dihasilkan dan kemudian memasuki siklus Krebs adalah ....',option_a:'Asam laktat',option_b:'Glukosa',option_c:'Asetil-KoA',option_d:'Asam amino',option_e:'Etanol',correct_answer:'C'},
-{question_text:'Dalam sebuah percobaan, larutan glukosa dicampur dengan ragi dan disimpan dalam kondisi anaerob. Setelah beberapa waktu, terbentuk gas dan tercium aroma khas alkohol. Peristiwa tersebut membuktikan bahwa ....',option_a:'Ragi melakukan fotosintesis',option_b:'Glukosa mengalami fermentasi alkohol',option_c:'Glukosa mengalami respirasi aerob sempurna',option_d:'Ragi mengubah alkohol menjadi oksigen',option_e:'Fermentasi hanya menghasilkan air',correct_answer:'B'},
-{question_text:'Sebuah molekul DNA memiliki salah satu untai dengan urutan basa A–T–G–C. Jika A berpasangan dengan T melalui dua ikatan hidrogen, sedangkan G berpasangan dengan C melalui tiga ikatan hidrogen, jumlah ikatan hidrogen pada pasangan basa tersebut adalah ....',option_a:'7',option_b:'8',option_c:'9',option_d:'10',option_e:'12',correct_answer:'D'},
-{question_text:'Diketahui salah satu untai DNA cetakan memiliki urutan basa 3′–TAC GGA–5′. Urutan basa mRNA yang terbentuk melalui proses transkripsi adalah ....',option_a:'5′–AUG CCU–3′',option_b:'5′–TAC GGA–3′',option_c:'5′–ATG CCT–3′',option_d:'5′–UAC GGA–3′',option_e:'5′–AUG GGA–3′',correct_answer:'A'},
-{question_text:'Seorang individu memiliki genotipe AaBbCc. Jika ketiga gen tersebut bersegregasi secara bebas, jumlah macam gamet yang dapat dihasilkan individu tersebut adalah ....',option_a:'2 macam',option_b:'4 macam',option_c:'6 macam',option_d:'8 macam',option_e:'16 macam',correct_answer:'D'},
-{question_text:'Tanaman berbiji bulat kuning heterozigot ganda (BbKk) disilangkan dengan sesamanya (BbKk). Jika bulat (B) dominan terhadap keriput (b) dan kuning (K) dominan terhadap hijau (k), peluang keturunan F₂ yang memiliki fenotipe bulat hijau adalah ....',option_a:'1/16',option_b:'2/16',option_c:'3/16',option_d:'4/16',option_e:'9/16',correct_answer:'C'},
-{question_text:'Seekor tanaman dengan genotipe heterozigot Aa disilangkan dengan tanaman homozigot resesif aa. Perbandingan genotipe keturunan yang dihasilkan adalah ....',option_a:'100% AA',option_b:'100% Aa',option_c:'1 AA : 1 aa',option_d:'1 Aa : 1 aa',option_e:'3 Aa : 1 aa',correct_answer:'D'},
-{question_text:'Pada ayam, bentuk pial dikendalikan oleh dua gen R dan P. Kombinasi R_P_ menghasilkan pial walnut, R_pp menghasilkan pial mawar, rrP_ menghasilkan pial biji, sedangkan rrpp menghasilkan pial tunggal. Ayam berpial walnut heterozigot ganda disilangkan dengan ayam berpial tunggal. Genotipe kedua induk tersebut adalah ....',option_a:'RRPP × rrpp',option_b:'RrPp × rrpp',option_c:'Rrpp × rrPP',option_d:'RRpp × rrPP',option_e:'rrPp × RrPp',correct_answer:'B'},
-{question_text:'Pada bunga Lathyrus odoratus, warna ungu muncul jika terdapat dua gen dominan komplementer, yaitu C dan P. Jika salah satu gen tidak memiliki alel dominan, bunga akan berwarna putih. Persilangan CcPp × CcPp akan menghasilkan perbandingan fenotipe ....',option_a:'9 ungu : 7 putih',option_b:'9 putih : 7 ungu',option_c:'12 ungu : 4 putih',option_d:'15 ungu : 1 putih',option_e:'3 ungu : 1 putih',correct_answer:'A'},
-{question_text:'Dalam suatu percobaan persilangan lalat buah diperoleh 1.000 keturunan. Sebanyak 200 keturunan menunjukkan kombinasi sifat rekombinan akibat pindah silang. Nilai pindah silang pada percobaan tersebut adalah ....',option_a:'10%',option_b:'15%',option_c:'20%',option_d:'25%',option_e:'40%',correct_answer:'C'},
-{question_text:'Seorang ayah bergolongan darah A dan ibu bergolongan darah B memiliki anak dengan golongan darah O. Berdasarkan sistem golongan darah ABO, kemungkinan genotipe kedua orang tua tersebut adalah ....',option_a:'IᴬIᴬ × IᴮIᴮ',option_b:'IᴬIᴬ × Iᴮi',option_c:'Iᴬi × Iᴮi',option_d:'IᴬIᴮ × ii',option_e:'IᴬIᴮ × IᴬIᴮ',correct_answer:'C'},
-{question_text:'Seorang bayi mengalami kelainan genetik akibat memiliki tiga salinan kromosom nomor 21. Peristiwa tersebut merupakan contoh mutasi kromosom berupa ....',option_a:'Delesi',option_b:'Duplikasi',option_c:'Inversi',option_d:'Translokasi',option_e:'Trisomi',correct_answer:'E'},
-{question_text:'Louis Pasteur melakukan percobaan menggunakan labu berleher angsa yang berisi kaldu. Kaldu tetap jernih selama debu dan mikroorganisme tertahan pada bagian leher labu. Ketika leher labu dipatahkan, kaldu menjadi keruh. Kesimpulan percobaan tersebut adalah ....',option_a:'Makhluk hidup dapat muncul secara spontan dari benda mati',option_b:'Mikroorganisme berasal dari mikroorganisme sebelumnya',option_c:'Udara tidak diperlukan oleh mikroorganisme',option_d:'Kaldu merupakan sumber utama kehidupan',option_e:'Semua mikroorganisme berasal dari air',correct_answer:'B'},
-{question_text:'Semangka tanpa biji umumnya dihasilkan melalui persilangan semangka tetraploid (4n) dengan semangka diploid (2n) sehingga menghasilkan keturunan triploid (3n). Zat yang dapat digunakan untuk menginduksi penggandaan kromosom adalah ....',option_a:'Auksin',option_b:'Giberelin',option_c:'Sitokinin',option_d:'Kolkisin',option_e:'Etilen',correct_answer:'D'},
-{question_text:'Dalam suatu populasi, diketahui 9% individu memiliki sifat albino. Jika sifat albino dikendalikan oleh alel resesif dan populasi berada dalam keseimbangan Hardy-Weinberg, frekuensi alel resesif (q) adalah ....',option_a:'0,1',option_b:'0,2',option_c:'0,3',option_d:'0,4',option_e:'0,9',correct_answer:'C'},
-{question_text:'Pernyataan “Omne vivum ex ovo” merupakan salah satu prinsip dalam teori biogenesis. Pernyataan tersebut memiliki arti ....',option_a:'Makhluk hidup berasal dari benda mati',option_b:'Makhluk hidup berasal dari makhluk hidup sebelumnya',option_c:'Makhluk hidup berasal dari telur',option_d:'Kehidupan berasal dari udara',option_e:'Kehidupan terbentuk secara spontan',correct_answer:'C'},
-{question_text:'Teori evolusi kimia menyatakan bahwa kehidupan pertama di bumi terbentuk melalui proses evolusi senyawa kimia sederhana menjadi senyawa organik yang lebih kompleks. Ilmuwan yang dikenal mengemukakan teori ini adalah ....',option_a:'Louis Pasteur',option_b:'Francesco Redi',option_c:'Alexander Oparin',option_d:'Gregor Mendel',option_e:'Charles Darwin',correct_answer:'C'},
-{question_text:'Sayap burung dan sayap serangga sama-sama digunakan untuk terbang, tetapi memiliki struktur dasar dan asal perkembangan yang berbeda. Hubungan kedua organ tersebut termasuk organ ....',option_a:'Homolog, karena memiliki fungsi sama',option_b:'Analog, karena memiliki fungsi sama tetapi struktur dasar berbeda',option_c:'Homolog, karena memiliki struktur dasar sama',option_d:'Vestigial, karena tidak memiliki fungsi',option_e:'Rudimenter, karena mengalami penyusutan',correct_answer:'B'}
-];
-document.getElementById('bulkImportBiologyButton').addEventListener('click',async function(){const examId=document.getElementById('questionExamId').value;const status=document.getElementById('bulkImportMessage');const button=this;if(!examId){status.textContent='Pilih ujian Biologi terlebih dahulu.';return}const selected=document.getElementById('questionExamId').selectedOptions[0];if(!/biologi/i.test(selected.textContent)){status.textContent='Ujian yang dipilih bukan Biologi. Pilih ujian Biologi terlebih dahulu.';return}if(!confirm('Impor 25 soal Biologi ke ujian ini? Soal yang sudah ada dengan pertanyaan sama akan dilewati.'))return;button.disabled=true;let added=0,skipped=0,failed=0;try{const existingResponse=await apiRequest('/api/admin/questions?exam_id='+encodeURIComponent(examId));if(!existingResponse.response.ok||!existingResponse.data.success)throw new Error(existingResponse.data.message||'Gagal memeriksa soal yang sudah ada.');const existingTexts=new Set((existingResponse.data.questions||[]).map(q=>String(q.question_text||'').trim()));for(let i=0;i<biologyQuestions.length;i++){const q=biologyQuestions[i];if(existingTexts.has(q.question_text)){skipped++;continue}status.textContent='Menyimpan soal '+(i+1)+' dari 25...';try{const result=await apiRequest('/api/admin/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({exam_id:Number(examId),...q})});if(result.response.ok&&result.data.success){added++;existingTexts.add(q.question_text)}else failed++}catch(error){failed++}}await loadQuestions();status.textContent='Selesai. Ditambahkan: '+added+', dilewati: '+skipped+', gagal: '+failed+'.'}catch(error){status.textContent='Import terhenti: '+error.message}finally{button.disabled=false}});
-document.getElementById('questionForm').addEventListener('submit',async function(event){event.preventDefault();const button=document.getElementById('saveQuestionButton');const questionMessage=document.getElementById('questionMessage');button.disabled=true;questionMessage.textContent='Menyimpan soal...';const payload={exam_id:Number(document.getElementById('questionExamId').value),question_text:document.getElementById('questionText').value.trim(),option_a:document.getElementById('optionA').value.trim(),option_b:document.getElementById('optionB').value.trim(),option_c:document.getElementById('optionC').value.trim(),option_d:document.getElementById('optionD').value.trim(),option_e:document.getElementById('optionE').value.trim(),correct_answer:document.getElementById('correctAnswer').value,explanation:document.getElementById('explanation').value.trim()};try{const{response,data}=await apiRequest('/api/admin/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!response.ok||!data.success)questionMessage.textContent=data.message||'Gagal menyimpan soal.';else{questionMessage.textContent='Soal berhasil disimpan!';document.getElementById('questionForm').reset();await loadQuestions()}}catch(error){questionMessage.textContent='Tidak dapat menghubungi server.'}finally{button.disabled=false}});
-document.getElementById('examForm').addEventListener('submit',async function(event){event.preventDefault();const button=document.getElementById('saveExamButton');const examMessage=document.getElementById('examMessage');button.disabled=true;examMessage.textContent='Menyimpan ujian...';const payload={title:document.getElementById('examTitle').value.trim(),subject:document.getElementById('examSubject').value.trim(),class_name:document.getElementById('examClass').value.trim(),duration:Number(document.getElementById('examDuration').value)};try{const{response,data}=await apiRequest('/api/admin/exams',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!response.ok||!data.success)examMessage.textContent=data.message||'Gagal menyimpan ujian.';else{examMessage.textContent='Ujian berhasil ditambahkan!';document.getElementById('examForm').reset();document.getElementById('examDuration').value=60;await loadExams()}}catch(error){examMessage.textContent='Tidak dapat menghubungi server.'}finally{button.disabled=false}});
-loginForm.addEventListener('submit',async function(event){event.preventDefault();adminPassword=passwordInput.value;message.textContent='Memeriksa kata sandi...';const success=await loadResults();if(!success){adminPassword='';message.textContent='Login gagal. Periksa kembali pengaturan admin.';return}document.getElementById('loginPanel').classList.add('hidden');dashboard.classList.remove('hidden');passwordInput.value='';await loadExams()});
-searchName.addEventListener('input',renderDashboard);classFilter.addEventListener('change',renderDashboard);subjectFilter.addEventListener('change',renderDashboard);document.getElementById('refreshButton').addEventListener('click',loadResults);document.getElementById('refreshExams').addEventListener('click',loadExams);
-document.querySelectorAll('.nav-menu a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.nav-menu a').forEach(a=>a.classList.remove('active'));link.classList.add('active')}));
+
+document.getElementById('questionForm').addEventListener('submit',async function(event){
+  event.preventDefault();
+  const button=document.getElementById('saveQuestionButton');
+  const questionMessage=document.getElementById('questionMessage');
+  button.disabled=true;questionMessage.textContent='Menyimpan soal...';
+  const payload={
+    exam_id:Number(document.getElementById('questionExamId').value),
+    question_text:document.getElementById('questionText').value.trim(),
+    option_a:document.getElementById('optionA').value.trim(),
+    option_b:document.getElementById('optionB').value.trim(),
+    option_c:document.getElementById('optionC').value.trim(),
+    option_d:document.getElementById('optionD').value.trim(),
+    option_e:document.getElementById('optionE').value.trim(),
+    correct_answer:document.getElementById('correctAnswer').value,
+    explanation:document.getElementById('explanation').value.trim()
+  };
+  try{
+    const{response,data}=await apiRequest('/api/admin/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!response.ok||!data.success)questionMessage.textContent=data.message||'Gagal menyimpan soal.';
+    else{questionMessage.textContent='Soal berhasil disimpan!';document.getElementById('questionForm').reset();await loadQuestions()}
+  }catch(error){questionMessage.textContent='Tidak dapat menghubungi server.'}
+  finally{button.disabled=false}
+});
+document.getElementById('examForm').addEventListener('submit',async function(event){
+  event.preventDefault();
+  const button=document.getElementById('saveExamButton');
+  const examMessage=document.getElementById('examMessage');
+  button.disabled=true;examMessage.textContent='Menyimpan ujian...';
+  const payload={
+    title:document.getElementById('examTitle').value.trim(),
+    subject:document.getElementById('examSubject').value.trim(),
+    class_name:document.getElementById('examClass').value.trim(),
+    duration:Number(document.getElementById('examDuration').value)
+  };
+  try{
+    const{response,data}=await apiRequest('/api/admin/exams',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!response.ok||!data.success)examMessage.textContent=data.message||'Gagal menyimpan ujian.';
+    else{examMessage.textContent='Ujian berhasil ditambahkan!';document.getElementById('examForm').reset();document.getElementById('examDuration').value=60;await loadExams()}
+  }catch(error){examMessage.textContent='Tidak dapat menghubungi server.'}
+  finally{button.disabled=false}
+});
+loginForm.addEventListener('submit',async function(event){
+  event.preventDefault();adminPassword=passwordInput.value;message.textContent='Memeriksa kata sandi...';
+  const success=await loadResults();
+  if(!success){adminPassword='';message.textContent='Login gagal. Periksa kembali pengaturan admin.';return}
+  document.getElementById('loginPanel').classList.add('hidden');
+  dashboard.classList.remove('hidden');passwordInput.value='';await loadExams();
+});
+searchName.addEventListener('input',renderDashboard);
+classFilter.addEventListener('change',renderDashboard);
+subjectFilter.addEventListener('change',renderDashboard);
+document.getElementById('refreshButton').addEventListener('click',loadResults);
+document.getElementById('refreshExams').addEventListener('click',loadExams);
+document.querySelectorAll('.nav-menu a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-menu a').forEach(a=>a.classList.remove('active'));link.classList.add('active');
+}));
 </script>
 </body>
 </html>
