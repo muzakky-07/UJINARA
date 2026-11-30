@@ -71,6 +71,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .podium-class{font-size:11px;color:#94a3b8;margin-bottom:10px}
 .podium-score{font-size:23px;font-weight:bold;color:#60a5fa}
 .podium-score small{font-size:11px;font-weight:normal;color:#94a3b8}
+.podium-duration{font-size:11px;color:#cbd5e1;margin-top:9px;line-height:1.5}
 .you-label{display:inline-block;background:#1d4ed8;color:#dbeafe;border-radius:20px;padding:4px 8px;font-size:10px;margin-top:8px}
 .leaderboard-list-title{font-size:15px;margin:25px 0 12px}
 .leaderboard-row{display:flex;align-items:center;gap:12px;padding:13px;background:#0d192b;border:1px solid #293b56;border-radius:10px;margin-top:9px}
@@ -78,8 +79,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .leaderboard-rank{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;background:#26364e;border-radius:9px;font-weight:bold;color:#cbd5e1}
 .leaderboard-person{flex:1;min-width:0}
 .leaderboard-person strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.leaderboard-person span{display:block;font-size:11px;color:#94a3b8;margin-top:5px}
-.leaderboard-points{font-weight:bold;color:#60a5fa;font-size:17px;white-space:nowrap}
+.leaderboard-person span{display:block;font-size:11px;color:#94a3b8;margin-top:5px;line-height:1.5}
+.leaderboard-points{font-weight:bold;color:#60a5fa;font-size:17px;white-space:nowrap;text-align:right}
 .leaderboard-points small{font-size:10px;color:#94a3b8;font-weight:normal}
 .leaderboard-empty{text-align:center;padding:18px;color:#94a3b8;font-size:13px}
 footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
@@ -198,6 +199,28 @@ return String(value??"").replace(/[&<>"']/g,character=>({
 })[character]);
 }
 
+/* MENGUBAH DETIK MENJADI JAM, MENIT, DAN DETIK */
+function formatDuration(seconds){
+if(seconds===null||seconds===undefined||!Number.isFinite(Number(seconds))){
+return "Waktu tidak tercatat";
+}
+
+let total=Math.max(0,Math.floor(Number(seconds)));
+const hours=Math.floor(total/3600);
+const minutes=Math.floor((total%3600)/60);
+const secs=total%60;
+
+if(hours>0){
+return `${hours} jam ${minutes} menit ${secs} detik`;
+}
+
+if(minutes>0){
+return `${minutes} menit ${secs} detik`;
+}
+
+return `${secs} detik`;
+}
+
 function showMessage(elementId,message,isError=false){
 const element=document.getElementById(elementId);
 element.className="message"+(isError?" error":"");
@@ -293,8 +316,6 @@ answers={};
 currentQuestion=0;
 submitting=false;
 remainingSeconds=Number(selectedExam.duration)*60;
-
-/* CATAT WAKTU MULAI SAAT SOAL SIAP DITAMPILKAN */
 examStartedAt=new Date().toISOString();
 
 document.getElementById("examTitle").textContent=selectedExam.title;
@@ -522,6 +543,9 @@ return `
 <div class="podium-name">${escapeHTML(person.student_name)}</div>
 <div class="podium-class">Kelas ${escapeHTML(person.class_name)}</div>
 <div class="podium-score">${escapeHTML(person.score)}<small> poin</small></div>
+<div class="podium-duration">
+⏱ ${escapeHTML(formatDuration(person.duration_seconds))}
+</div>
 ${isCurrentParticipant(person)?'<div class="you-label">Kamu</div>':''}
 </div>
 `;
@@ -552,7 +576,12 @@ html+=others.map(person=>`
 <div class="leaderboard-rank">${person.rank}</div>
 <div class="leaderboard-person">
 <strong>${escapeHTML(person.student_name)}</strong>
-<span>Kelas ${escapeHTML(person.class_name)} ${isCurrentParticipant(person)?" · Kamu":""}</span>
+<span>
+Kelas ${escapeHTML(person.class_name)}
+<br>
+⏱ ${escapeHTML(formatDuration(person.duration_seconds))}
+${isCurrentParticipant(person)?" · Kamu":""}
+</span>
 </div>
 <div class="leaderboard-points">
 ${escapeHTML(person.score)} <small>poin</small>
