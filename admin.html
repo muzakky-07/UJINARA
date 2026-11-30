@@ -37,16 +37,28 @@
     }
     .stat-card p { color: #64748b; margin: 0 0 12px; }
     .stat-card h2 { margin: 0; font-size: 30px; color: #1d4ed8; }
-    input, select, button {
+    input, select, button, textarea {
       padding: 12px;
       border-radius: 7px;
       font-size: 15px;
     }
-    input, select {
+    input, select, textarea {
       border: 1px solid #cbd5e1;
       width: 100%;
       background: white;
+      font-family: inherit;
     }
+    textarea { min-height: 100px; resize: vertical; }
+    .question-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 15px;
+      margin-top: 12px;
+      background: #fff;
+    }
+    .question-item p { margin: 7px 0; }
+    .question-options { color: #475569; font-size: 14px; }
+    .question-answer { color: #166534; font-weight: bold; }
     button {
       border: 0;
       background: #2563eb;
@@ -166,6 +178,62 @@
       <h3>Daftar Ujian</h3>
       <button type="button" id="refreshExams">Muat Ulang Ujian</button>
       <div id="examList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Manajemen Soal</h2>
+      <p class="muted">Pilih ujian, lalu tambahkan soal pilihan ganda dengan lima pilihan jawaban.</p>
+
+      <form id="questionForm">
+        <label for="questionExamId">Pilih Ujian</label>
+        <select id="questionExamId" required>
+          <option value="">Memuat daftar ujian...</option>
+        </select>
+
+        <p style="margin-bottom:6px"><label for="questionText">Pertanyaan</label></p>
+        <textarea id="questionText" placeholder="Tulis pertanyaan di sini..." required></textarea>
+
+        <div class="form-grid">
+          <div>
+            <label for="optionA">Pilihan A</label>
+            <input id="optionA" required placeholder="Jawaban A">
+          </div>
+          <div>
+            <label for="optionB">Pilihan B</label>
+            <input id="optionB" required placeholder="Jawaban B">
+          </div>
+          <div>
+            <label for="optionC">Pilihan C</label>
+            <input id="optionC" required placeholder="Jawaban C">
+          </div>
+          <div>
+            <label for="optionD">Pilihan D</label>
+            <input id="optionD" required placeholder="Jawaban D">
+          </div>
+          <div>
+            <label for="optionE">Pilihan E</label>
+            <input id="optionE" required placeholder="Jawaban E">
+          </div>
+          <div>
+            <label for="correctAnswer">Kunci Jawaban</label>
+            <select id="correctAnswer" required>
+              <option value="">Pilih kunci jawaban</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="saveQuestionButton">Simpan Soal</button>
+      </form>
+
+      <p id="questionMessage"></p>
+      <hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0">
+      <h3>Daftar Soal</h3>
+      <div id="questionList" class="muted">Pilih ujian untuk melihat soalnya.</div>
     </section>
 
     <section class="panel">
@@ -349,6 +417,24 @@
         return;
       }
 
+      const questionExamSelect = document.getElementById('questionExamId');
+      const previousExamId = questionExamSelect.value;
+      questionExamSelect.innerHTML = '<option value="">Pilih ujian</option>';
+
+      (data.exams || []).forEach(exam => {
+        const option = document.createElement('option');
+        option.value = exam.id;
+        option.textContent = exam.title + ' (' +
+          (Number(exam.is_active) === 1 ? 'Aktif' : 'Nonaktif') + ')';
+        questionExamSelect.appendChild(option);
+      });
+
+      if (previousExamId && (data.exams || []).some(
+        exam => String(exam.id) === previousExamId
+      )) {
+        questionExamSelect.value = previousExamId;
+      }
+
       examList.innerHTML = '';
 
       if (!data.exams || data.exams.length === 0) {
@@ -420,6 +506,118 @@
       examList.textContent = 'Tidak dapat menghubungi server.';
     }
   }
+
+  async function loadQuestions() {
+    const examId = document.getElementById('questionExamId').value;
+    const questionList = document.getElementById('questionList');
+
+    if (!examId) {
+      questionList.textContent = 'Pilih ujian untuk melihat soalnya.';
+      return;
+    }
+
+    questionList.textContent = 'Memuat daftar soal...';
+
+    try {
+      const { response, data } = await apiRequest(
+        '/api/admin/questions?exam_id=' + encodeURIComponent(examId)
+      );
+
+      if (!response.ok || !data.success) {
+        questionList.textContent = data.message || 'Gagal memuat daftar soal.';
+        return;
+      }
+
+      questionList.innerHTML = '';
+
+      if (!data.questions || data.questions.length === 0) {
+        questionList.textContent = 'Belum ada soal untuk ujian ini.';
+        return;
+      }
+
+      data.questions.forEach((question, index) => {
+        const item = document.createElement('div');
+        item.className = 'question-item';
+
+        const title = document.createElement('strong');
+        title.textContent = 'Soal ' + (index + 1) + ': ' + question.question_text;
+
+        const options = document.createElement('div');
+        options.className = 'question-options';
+
+        ['A', 'B', 'C', 'D', 'E'].forEach(letter => {
+          const line = document.createElement('p');
+          line.textContent = letter + '. ' + question['option_' + letter.toLowerCase()];
+          options.appendChild(line);
+        });
+
+        const answer = document.createElement('p');
+        answer.className = 'question-answer';
+        answer.textContent = 'Kunci jawaban: ' + question.correct_answer;
+
+        item.append(title, options, answer);
+        questionList.appendChild(item);
+      });
+    } catch (error) {
+      questionList.textContent = 'Tidak dapat menghubungi server.';
+    }
+  }
+
+  document.getElementById('questionExamId').addEventListener(
+    'change', loadQuestions
+  );
+
+  document.getElementById('questionForm').addEventListener(
+    'submit',
+    async function(event) {
+      event.preventDefault();
+
+      const button = document.getElementById('saveQuestionButton');
+      const questionMessage = document.getElementById('questionMessage');
+
+      button.disabled = true;
+      questionMessage.textContent = 'Menyimpan soal...';
+
+      const payload = {
+        exam_id: Number(document.getElementById('questionExamId').value),
+        question_text: document.getElementById('questionText').value.trim(),
+        option_a: document.getElementById('optionA').value.trim(),
+        option_b: document.getElementById('optionB').value.trim(),
+        option_c: document.getElementById('optionC').value.trim(),
+        option_d: document.getElementById('optionD').value.trim(),
+        option_e: document.getElementById('optionE').value.trim(),
+        correct_answer: document.getElementById('correctAnswer').value
+      };
+
+      try {
+        const { response, data } = await apiRequest(
+          '/api/admin/questions',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }
+        );
+
+        if (!response.ok || !data.success) {
+          questionMessage.textContent =
+            data.message || 'Gagal menyimpan soal.';
+        } else {
+          questionMessage.textContent = 'Soal berhasil disimpan!';
+          document.getElementById('questionText').value = '';
+          ['optionA', 'optionB', 'optionC', 'optionD', 'optionE'].forEach(id => {
+            document.getElementById(id).value = '';
+          });
+          document.getElementById('correctAnswer').value = '';
+          await loadQuestions();
+        }
+      } catch (error) {
+        questionMessage.textContent = 'Tidak dapat menghubungi server.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+  );
 
   document.getElementById('examForm').addEventListener(
     'submit',
