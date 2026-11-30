@@ -65,6 +65,7 @@ export async function onRequestGet({ request, env }) {
 
     const leaderboard = results.map((item, index) => ({
       rank: index + 1,
+      result_id: item.id,
       student_name: item.student_name,
       class_name: item.class_name,
       score: item.score,
