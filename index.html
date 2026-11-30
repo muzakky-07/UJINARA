@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,48 +6,96 @@
 <title>UJINARA - Ujian Online</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#e5e7eb;min-height:100vh}
-header{padding:22px;background:#111c30;border-bottom:1px solid #26344c}
+:root{
+ --page:#0b1220;--header:#111c30;--card:#142137;--panel:#0d192b;
+ --border:#293b56;--border-strong:#40516b;--text:#e5e7eb;--muted:#94a3b8;
+ --body-text:#b8c5d8;--accent:#2563eb;--accent-light:#60a5fa;
+ --secondary:#334155;--danger:#b91c1c;--option-hover:#1d304d;
+ --input:#0d192b;--success-bg:#123324;--success-border:#166534;
+ --success-text:#86efac;--wrong-bg:#451a1a;--wrong-border:#991b1b;
+ --wrong-text:#fca5a5;--gold:#a87918;--shadow:0 12px 35px rgba(0,0,0,.18);
+}
+:root[data-theme="light"]{
+ --page:#eef2f8;--header:#ffffff;--card:#ffffff;--panel:#f4f7fc;
+ --border:#dce4f0;--border-strong:#c4d0e0;--text:#172033;--muted:#64748b;
+ --body-text:#475569;--accent:#2563eb;--accent-light:#1d4ed8;
+ --secondary:#64748b;--danger:#dc2626;--option-hover:#eaf1ff;
+ --input:#ffffff;--success-bg:#ecfdf3;--success-border:#86d6a4;
+ --success-text:#166534;--wrong-bg:#fff1f2;--wrong-border:#fda4af;
+ --wrong-text:#b91c1c;--gold:#a87918;--shadow:0 12px 35px rgba(15,23,42,.08);
+}
+:root[data-theme="purple"]{
+ --page:#100d1d;--header:#1b1530;--card:#211a38;--panel:#171229;
+ --border:#40345f;--border-strong:#5c4b80;--text:#f3eaff;--muted:#b6a8d1;
+ --body-text:#d1c5e5;--accent:#8b5cf6;--accent-light:#c4b5fd;
+ --secondary:#51436f;--danger:#be123c;--option-hover:#30244e;
+ --input:#171229;--success-bg:#15372e;--success-border:#16845c;
+ --success-text:#86efac;--wrong-bg:#451a2b;--wrong-border:#9f1239;
+ --wrong-text:#fda4af;--gold:#a87918;--shadow:0 12px 35px rgba(0,0,0,.22);
+}
+:root[data-theme="green"]{
+ --page:#091b19;--header:#102a26;--card:#15332e;--panel:#0e2521;
+ --border:#285047;--border-strong:#3d6b60;--text:#e4f5ef;--muted:#9bbab0;
+ --body-text:#c0d9d0;--accent:#059669;--accent-light:#6ee7b7;
+ --secondary:#365b51;--danger:#b91c1c;--option-hover:#1d4038;
+ --input:#0e2521;--success-bg:#123b2d;--success-border:#16845c;
+ --success-text:#86efac;--wrong-bg:#451a1a;--wrong-border:#991b1b;
+ --wrong-text:#fca5a5;--gold:#a87918;--shadow:0 12px 35px rgba(0,0,0,.2);
+}
+body{margin:0;font-family:Arial,sans-serif;background:var(--page);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
+header{padding:18px 22px;background:var(--header);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
 .header-inner,main{max-width:850px;margin:auto}
-.brand{font-size:25px;font-weight:bold;letter-spacing:2px;color:#60a5fa}
-.tagline{color:#94a3b8;font-size:13px;margin-top:5px}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:25px;font-weight:bold;letter-spacing:2px;color:var(--accent-light)}
+.tagline{color:var(--muted);font-size:13px;margin-top:5px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.theme-toggle{background:var(--panel);color:var(--text);border:1px solid var(--border-strong);padding:10px 13px;font-size:13px}
+.theme-menu{display:none;position:absolute;right:max(16px,calc((100vw - 850px)/2));top:76px;z-index:20;width:min(280px,calc(100vw - 32px));padding:13px;background:var(--card);border:1px solid var(--border-strong);border-radius:13px;box-shadow:var(--shadow)}
+.theme-menu.open{display:block}
+.theme-menu-title{font-weight:bold;font-size:14px;margin:2px 4px 10px}
+.theme-choice{display:flex;align-items:center;gap:10px;width:100%;margin-top:7px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:11px;border-radius:9px}
+.theme-choice.active{border:2px solid var(--accent);padding:10px}
+.theme-dot{width:19px;height:19px;border-radius:50%;flex-shrink:0;border:1px solid rgba(127,127,127,.3)}
+.theme-choice small{display:block;color:var(--muted);font-weight:normal;margin-top:3px}
 main{padding:28px 18px 50px}
-.card{background:#142137;border:1px solid #293b56;border-radius:15px;padding:24px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
 h1,h2{margin-top:0}
 h1{font-size:25px}
 h2{font-size:20px}
-p{line-height:1.6;color:#b8c5d8}
-label{display:block;margin:18px 0 8px;font-size:14px;color:#cbd5e1}
-input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #40516b;background:#0d192b;color:white;font-size:15px}
-button{border:0;border-radius:9px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer;background:#2563eb;color:white}
+p{line-height:1.6;color:var(--body-text)}
+label{display:block;margin:18px 0 8px;font-size:14px;color:var(--body-text)}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid var(--border-strong);background:var(--input);color:var(--text);font-size:15px}
+button{border:0;border-radius:9px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer;background:var(--accent);color:white;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.99)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary{width:100%;margin-top:22px}
-.secondary{background:#334155}
-.danger{background:#b91c1c}
-.exam-info{background:#0d192b;border:1px solid #293b56;border-radius:10px;padding:14px;margin-top:15px;color:#cbd5e1;line-height:1.8}
-.muted{color:#94a3b8;font-size:13px}
+.secondary{background:var(--secondary)}
+.danger{background:var(--danger)}
+.exam-info{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:15px;color:var(--body-text);line-height:1.8}
+.muted{color:var(--muted);font-size:13px}
 .hidden{display:none!important}
 .exam-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .timer{background:#7f1d1d;color:#fecaca;padding:11px 16px;border-radius:9px;font-weight:bold;font-size:18px}
-.progress{height:7px;background:#293b56;border-radius:10px;overflow:hidden;margin:15px 0 22px}
-.progress-bar{height:100%;width:0;background:#3b82f6;transition:width .2s}
-.question-number{color:#60a5fa;font-size:14px;font-weight:bold;margin-bottom:12px}
-.question-text{font-size:18px;line-height:1.7;color:white;white-space:pre-wrap}
-.option{display:flex;gap:12px;align-items:flex-start;padding:14px;margin-top:10px;border:1px solid #40516b;border-radius:10px;cursor:pointer;line-height:1.5;color:#dbeafe}
-.option:hover{background:#1d304d}
-.option input{width:auto;margin-top:3px;accent-color:#3b82f6}
+.progress{height:7px;background:var(--border);border-radius:10px;overflow:hidden;margin:15px 0 22px}
+.progress-bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.question-number{color:var(--accent-light);font-size:14px;font-weight:bold;margin-bottom:12px}
+.question-text{font-size:18px;line-height:1.7;color:var(--text);white-space:pre-wrap}
+.option{display:flex;gap:12px;align-items:flex-start;padding:14px;margin-top:10px;border:1px solid var(--border-strong);border-radius:10px;cursor:pointer;line-height:1.5;color:var(--text)}
+.option:hover{background:var(--option-hover)}
+.option input{width:auto;margin-top:3px;accent-color:var(--accent)}
 .navigation{display:flex;justify-content:space-between;gap:10px;margin-top:25px}
 .navigation button{flex:1}
-.result-score{font-size:54px;font-weight:bold;color:#60a5fa;text-align:center;margin:20px 0 5px}
-.result-label{text-align:center;color:#94a3b8;font-size:12px;letter-spacing:1.5px}
+.result-score{font-size:54px;font-weight:bold;color:var(--accent-light);text-align:center;margin:20px 0 5px}
+.result-label{text-align:center;color:var(--muted);font-size:12px;letter-spacing:1.5px}
 .result-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
 .summary-box{border-radius:12px;padding:20px;text-align:center}
-.summary-box.correct{background:#123324;border:1px solid #166534}
-.summary-box.wrong{background:#451a1a;border:1px solid #991b1b}
+.summary-box.correct{background:var(--success-bg);border:1px solid var(--success-border)}
+.summary-box.wrong{background:var(--wrong-bg);border:1px solid var(--wrong-border)}
 .summary-number{font-size:30px;font-weight:bold;margin-bottom:5px}
-.summary-box.correct .summary-number{color:#86efac}
-.summary-box.wrong .summary-number{color:#fca5a5}
-.summary-label{font-size:13px;color:#cbd5e1}
+.summary-box.correct .summary-number{color:var(--success-text)}
+.summary-box.wrong .summary-number{color:var(--wrong-text)}
+.summary-label{font-size:13px;color:var(--body-text)}
 .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
 .action-button{min-height:105px;padding:17px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:9px}
 .action-button .action-icon{font-size:24px}
@@ -57,64 +104,79 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .action-button.leaderboard-button{background:#a87918}
 .action-button.leaderboard-button .action-description{color:#fff3c4}
 .page-heading{text-align:center;margin-bottom:22px}
-.page-heading p{font-size:13px;margin:7px 0 0;color:#94a3b8}
+.page-heading p{font-size:13px;margin:7px 0 0;color:var(--muted)}
 .back-button{width:100%;margin-bottom:20px}
-.review-item{background:#0d192b;border:1px solid #293b56;border-radius:12px;padding:18px;margin-top:15px}
-.review-question{font-size:16px;line-height:1.7;color:white;white-space:pre-wrap;margin:12px 0}
-.review-option{padding:10px;border-radius:8px;margin-top:7px;line-height:1.5;background:#17263c;color:#cbd5e1}
-.review-option.correct{border:1px solid #16a34a;background:#123324;color:#bbf7d0}
-.review-option.wrong{border:1px solid #dc2626;background:#451a1a;color:#fecaca}
+.review-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:15px}
+.review-question{font-size:16px;line-height:1.7;color:var(--text);white-space:pre-wrap;margin:12px 0}
+.review-option{padding:10px;border-radius:8px;margin-top:7px;line-height:1.5;background:var(--card);color:var(--body-text)}
+.review-option.correct{border:1px solid var(--success-border);background:var(--success-bg);color:var(--success-text)}
+.review-option.wrong{border:1px solid var(--wrong-border);background:var(--wrong-bg);color:var(--wrong-text)}
 .review-status{font-weight:bold;font-size:14px}
-
-/* PAPAN PERINGKAT */
-.leaderboard-total{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:20px}
+.leaderboard-total{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px}
 .podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:end;margin-bottom:25px}
-.podium-card{background:#0d192b;border:1px solid #40516b;border-radius:13px;padding:18px 9px;text-align:center;min-width:0}
-.podium-card.first{border:1px solid #d6a83e;background:linear-gradient(160deg,#473817,#17263c);padding-top:25px;padding-bottom:25px}
+.podium-card{background:var(--panel);border:1px solid var(--border-strong);border-radius:13px;padding:18px 9px;text-align:center;min-width:0}
+.podium-card.first{border:1px solid #d6a83e;background:linear-gradient(160deg,#473817,var(--panel));padding-top:25px;padding-bottom:25px}
 .podium-card.second{border-color:#94a3b8}
 .podium-card.third{border-color:#a66b42}
-.podium-card.is-you{outline:2px solid #3b82f6}
+.podium-card.is-you{outline:2px solid var(--accent)}
 .podium-medal{font-size:35px;margin-bottom:8px}
-.podium-rank{font-size:12px;color:#cbd5e1;margin-bottom:8px}
-.podium-title{font-size:12px;font-weight:bold;line-height:1.4;margin-bottom:9px;color:#f8fafc}
+.podium-rank{font-size:12px;color:var(--body-text);margin-bottom:8px}
+.podium-title{font-size:12px;font-weight:bold;line-height:1.4;margin-bottom:9px;color:var(--text)}
 .first .podium-title{color:#fcd34d}
 .second .podium-title{color:#cbd5e1}
 .third .podium-title{color:#fdba74}
-.podium-name{font-size:14px;font-weight:bold;color:white;overflow-wrap:anywhere;margin-bottom:7px}
-.podium-class{font-size:11px;color:#94a3b8;margin-bottom:10px}
-.podium-score{font-size:23px;font-weight:bold;color:#60a5fa}
-.podium-score small{font-size:11px;font-weight:normal;color:#94a3b8}
-.podium-duration{font-size:11px;color:#cbd5e1;margin-top:9px;line-height:1.5}
-.you-label{display:inline-block;background:#1d4ed8;color:#dbeafe;border-radius:20px;padding:4px 8px;font-size:10px;margin-top:8px}
+.podium-name{font-size:14px;font-weight:bold;color:var(--text);overflow-wrap:anywhere;margin-bottom:7px}
+.podium-class{font-size:11px;color:var(--muted);margin-bottom:10px}
+.podium-score{font-size:23px;font-weight:bold;color:var(--accent-light)}
+.podium-score small{font-size:11px;font-weight:normal;color:var(--muted)}
+.podium-duration{font-size:11px;color:var(--body-text);margin-top:9px;line-height:1.5}
+.you-label{display:inline-block;background:var(--accent);color:white;border-radius:20px;padding:4px 8px;font-size:10px;margin-top:8px}
 .leaderboard-list-title{font-size:15px;margin:25px 0 12px}
-.leaderboard-row{display:flex;align-items:center;gap:12px;padding:13px;background:#0d192b;border:1px solid #293b56;border-radius:10px;margin-top:9px}
-.leaderboard-row.is-you{border-color:#3b82f6;background:#172b49}
-.leaderboard-rank{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;background:#26364e;border-radius:9px;font-weight:bold;color:#cbd5e1}
+.leaderboard-row{display:flex;align-items:center;gap:12px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-top:9px}
+.leaderboard-row.is-you{border-color:var(--accent);background:var(--option-hover)}
+.leaderboard-rank{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;background:var(--border);border-radius:9px;font-weight:bold;color:var(--body-text)}
 .leaderboard-person{flex:1;min-width:0}
 .leaderboard-person strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.leaderboard-person span{display:block;font-size:11px;color:#94a3b8;margin-top:5px;line-height:1.5}
-.leaderboard-points{font-weight:bold;color:#60a5fa;font-size:17px;white-space:nowrap;text-align:right}
-.leaderboard-points small{font-size:10px;color:#94a3b8;font-weight:normal}
-.leaderboard-empty{text-align:center;padding:18px;color:#94a3b8;font-size:13px}
-.message{padding:13px;border-radius:9px;background:#26364e;color:#dbeafe;margin-top:15px;line-height:1.5}
-.error{background:#451a1a;color:#fecaca}
-footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
-
-@media(max-width:500px){
-.card{padding:18px}
-h1{font-size:22px}
-.question-text{font-size:16px}
-.navigation button{padding:12px 8px;font-size:13px}
-.podium{gap:6px}
-.podium-card{padding:14px 5px}
-.podium-card.first{padding:19px 5px}
-.podium-medal{font-size:29px}
-.podium-title{font-size:10px}
-.podium-name{font-size:12px}
-.podium-score{font-size:19px}
-.leaderboard-row{gap:8px;padding:11px}
-.result-actions{grid-template-columns:1fr}
-.action-button{min-height:90px}
+.leaderboard-person span{display:block;font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.leaderboard-points{font-weight:bold;color:var(--accent-light);font-size:17px;white-space:nowrap;text-align:right}
+.leaderboard-points small{font-size:10px;color:var(--muted);font-weight:normal}
+.leaderboard-empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}
+.message{padding:13px;border-radius:9px;background:var(--border);color:var(--text);margin-top:15px;line-height:1.5}
+.error{background:var(--wrong-bg);color:var(--wrong-text)}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:600px){
+ header{padding:15px}
+ .brand{font-size:22px}
+ .tagline{font-size:12px}
+ main{padding:18px 12px 35px}
+ .card{padding:18px;border-radius:13px}
+ h1{font-size:22px}
+ h2{font-size:19px}
+ .question-text{font-size:16px}
+ .option{padding:13px 11px;gap:9px}
+ .navigation{gap:8px}
+ .navigation button{padding:12px 8px;font-size:13px}
+ .podium{gap:6px}
+ .podium-card{padding:14px 5px}
+ .podium-card.first{padding:19px 5px}
+ .podium-medal{font-size:29px}
+ .podium-title{font-size:10px}
+ .podium-name{font-size:12px}
+ .podium-score{font-size:19px}
+ .leaderboard-row{gap:8px;padding:11px}
+ .result-actions{grid-template-columns:1fr}
+ .action-button{min-height:90px}
+ .theme-toggle{padding:9px 10px;font-size:12px}
+ .theme-menu{top:68px;right:12px}
+}
+@media(max-width:360px){
+ .header-inner{align-items:flex-start}
+ .header-actions{flex-shrink:0}
+ .brand{font-size:20px}
+ .podium-rank{font-size:10px}
+ .podium-class{font-size:10px}
+ .result-summary{gap:8px}
+ .summary-box{padding:15px 8px}
 }
 </style>
 </head>
@@ -122,130 +184,87 @@ h1{font-size:22px}
 
 <header>
 <div class="header-inner">
-<div class="brand">UJINARA</div>
-<div class="tagline">Ujian Online Terintegrasi</div>
+ <div>
+  <div class="brand">UJINARA</div>
+  <div class="tagline">Ujian Online Terintegrasi</div>
+ </div>
+ <div class="header-actions">
+  <button type="button" class="theme-toggle" id="themeToggle" aria-expanded="false" onclick="toggleThemeMenu()">🎨 Tema</button>
+ </div>
+</div>
+<div class="theme-menu" id="themeMenu" aria-label="Pilihan tema tampilan">
+ <div class="theme-menu-title">Pilih Tema Tampilan</div>
+ <button type="button" class="theme-choice" data-theme-choice="dark" onclick="setTheme('dark')">
+  <span class="theme-dot" style="background:#2563eb"></span><span>Midnight Blue<small>Navy gelap dan biru</small></span>
+ </button>
+ <button type="button" class="theme-choice" data-theme-choice="light" onclick="setTheme('light')">
+  <span class="theme-dot" style="background:#f8fafc;border:1px solid #cbd5e1"></span><span>Clean Light<small>Putih bersih dan biru</small></span>
+ </button>
+ <button type="button" class="theme-choice" data-theme-choice="purple" onclick="setTheme('purple')">
+  <span class="theme-dot" style="background:#8b5cf6"></span><span>Purple Dream<small>Ungu gelap dan violet</small></span>
+ </button>
+ <button type="button" class="theme-choice" data-theme-choice="green" onclick="setTheme('green')">
+  <span class="theme-dot" style="background:#059669"></span><span>Forest Green<small>Hijau gelap dan emerald</small></span>
+ </button>
 </div>
 </header>
 
 <main>
-
-<!-- HALAMAN AWAL -->
 <section id="startSection" class="card">
 <h1>Selamat Datang</h1>
 <p>Silakan isi identitas dan pilih ujian yang akan kamu kerjakan.</p>
-
 <label for="studentName">Nama lengkap</label>
 <input id="studentName" type="text" placeholder="Masukkan nama lengkap">
-
 <label for="examSelect">Pilih ujian</label>
-<select id="examSelect">
-<option value="">Memuat daftar ujian...</option>
-</select>
-
+<select id="examSelect"><option value="">Memuat daftar ujian...</option></select>
 <div id="examInfo" class="exam-info hidden"></div>
 <button id="startButton" class="primary" onclick="startExam()" disabled>Mulai Ujian</button>
 <div id="startMessage"></div>
 </section>
 
-<!-- HALAMAN PENGERJAAN UJIAN -->
 <section id="examSection" class="card hidden">
 <div class="exam-top">
-<div>
-<div class="muted" id="examSubject"></div>
-<h2 id="examTitle"></h2>
-<div class="muted" id="studentInfo"></div>
+ <div><div class="muted" id="examSubject"></div><h2 id="examTitle"></h2><div class="muted" id="studentInfo"></div></div>
+ <div class="timer" id="timer">00:00</div>
 </div>
-<div class="timer" id="timer">00:00</div>
-</div>
-
-<div class="progress">
-<div class="progress-bar" id="progressBar"></div>
-</div>
-
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
 <div id="questionArea"></div>
-
 <div class="navigation">
-<button class="secondary" id="prevButton" onclick="moveQuestion(-1)">Sebelumnya</button>
-<button id="nextButton" onclick="moveQuestion(1)">Berikutnya</button>
+ <button class="secondary" id="prevButton" onclick="moveQuestion(-1)">Sebelumnya</button>
+ <button id="nextButton" onclick="moveQuestion(1)">Berikutnya</button>
 </div>
-
 <button class="danger primary" id="finishButton" onclick="confirmFinish()">Selesaikan Ujian</button>
 <div id="examMessage"></div>
 </section>
 
-<!-- HALAMAN HASIL UTAMA -->
 <section id="resultSection" class="card hidden">
-<div class="page-heading">
-<h1>Ujian Selesai!</h1>
-<p>Terima kasih telah menyelesaikan ujian.</p>
-</div>
-
-<div class="result-score" id="finalScore">0</div>
-<div class="result-label">NILAI AKHIR</div>
-
+<div class="page-heading"><h1>Ujian Selesai!</h1><p>Terima kasih telah menyelesaikan ujian.</p></div>
+<div class="result-score" id="finalScore">0</div><div class="result-label">NILAI AKHIR</div>
 <div class="result-summary">
-<div class="summary-box correct">
-<div class="summary-number" id="correctCount">0</div>
-<div class="summary-label">Jawaban Benar</div>
+ <div class="summary-box correct"><div class="summary-number" id="correctCount">0</div><div class="summary-label">Jawaban Benar</div></div>
+ <div class="summary-box wrong"><div class="summary-number" id="wrongCount">0</div><div class="summary-label">Jawaban Salah</div></div>
 </div>
-<div class="summary-box wrong">
-<div class="summary-number" id="wrongCount">0</div>
-<div class="summary-label">Jawaban Salah</div>
-</div>
-</div>
-
 <div class="exam-info" id="resultInfo"></div>
-
-<div class="page-heading" style="margin-top:30px;margin-bottom:15px">
-<h2>Mau melihat apa selanjutnya?</h2>
-<p>Pilih halaman yang ingin kamu kunjungi.</p>
-</div>
-
+<div class="page-heading" style="margin-top:30px;margin-bottom:15px"><h2>Mau melihat apa selanjutnya?</h2><p>Pilih halaman yang ingin kamu kunjungi.</p></div>
 <div class="result-actions">
-<button class="action-button" onclick="openReviewPage()">
-<span class="action-icon">📝</span>
-<span class="action-title">Periksa Jawaban →</span>
-<span class="action-description">Lihat jawabanmu dan kunci jawaban setiap soal.</span>
-</button>
-
-<button class="action-button leaderboard-button" onclick="openLeaderboardPage()">
-<span class="action-icon">🏆</span>
-<span class="action-title">Papan Peringkat →</span>
-<span class="action-description">Lihat peringkatmu dibandingkan peserta lainnya.</span>
-</button>
+ <button class="action-button" onclick="openReviewPage()"><span class="action-icon">📝</span><span class="action-title">Periksa Jawaban →</span><span class="action-description">Lihat jawabanmu dan kunci jawaban setiap soal.</span></button>
+ <button class="action-button leaderboard-button" onclick="openLeaderboardPage()"><span class="action-icon">🏆</span><span class="action-title">Papan Peringkat →</span><span class="action-description">Lihat peringkatmu dibandingkan peserta lainnya.</span></button>
 </div>
 </section>
 
-<!-- HALAMAN PEMERIKSAAN JAWABAN -->
 <section id="reviewSection" class="card hidden">
 <button class="secondary back-button" onclick="backToResult()">← Kembali ke Hasil</button>
-
-<div class="page-heading">
-<h1>Periksa Jawaban</h1>
-<p>Berikut rincian jawaban dari setiap soal yang kamu kerjakan.</p>
-</div>
-
+<div class="page-heading"><h1>Periksa Jawaban</h1><p>Berikut rincian jawaban dari setiap soal yang kamu kerjakan.</p></div>
 <div id="reviewArea"></div>
-
 <button class="primary" onclick="openLeaderboardPage()">🏆 Lihat Papan Peringkat</button>
 </section>
 
-<!-- HALAMAN LEADERBOARD -->
 <section id="leaderboardSection" class="card hidden">
 <button class="secondary back-button" onclick="backToResult()">← Kembali ke Hasil</button>
-
-<div class="page-heading">
-<h1>🏆 Papan Peringkat</h1>
-<p>Siapa yang menjadi peserta terbaik?</p>
-</div>
-
-<div id="leaderboardArea">
-<div class="leaderboard-empty">Memuat papan peringkat...</div>
-</div>
+<div class="page-heading"><h1>🏆 Papan Peringkat</h1><p>Siapa yang menjadi peserta terbaik?</p></div>
+<div id="leaderboardArea"><div class="leaderboard-empty">Memuat papan peringkat...</div></div>
 </section>
-
 </main>
-
 <footer>UJINARA &copy; 2026</footer>
 
 <script>
@@ -265,465 +284,185 @@ let lastReviewData=[];
 const examSelect=document.getElementById("examSelect");
 const startButton=document.getElementById("startButton");
 
+function setTheme(theme){
+const allowed=["dark","light","purple","green"];
+if(!allowed.includes(theme))theme="dark";
+document.documentElement.dataset.theme=theme;
+try{localStorage.setItem("ujinara-theme",theme)}catch(error){}
+document.querySelectorAll("[data-theme-choice]").forEach(button=>{
+button.classList.toggle("active",button.dataset.themeChoice===theme);
+});
+document.getElementById("themeMenu").classList.remove("open");
+document.getElementById("themeToggle").setAttribute("aria-expanded","false");
+}
+function toggleThemeMenu(){
+const menu=document.getElementById("themeMenu");
+const opened=menu.classList.toggle("open");
+document.getElementById("themeToggle").setAttribute("aria-expanded",String(opened));
+}
+(function loadSavedTheme(){
+let saved="dark";
+try{saved=localStorage.getItem("ujinara-theme")||"dark"}catch(error){}
+setTheme(saved);
+})();
+document.addEventListener("click",function(event){
+const menu=document.getElementById("themeMenu");
+const toggle=document.getElementById("themeToggle");
+if(menu&&!menu.contains(event.target)&&!toggle.contains(event.target)){
+menu.classList.remove("open");
+toggle.setAttribute("aria-expanded","false");
+}
+});
+
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,character=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-})[character]);
+return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[character]);
 }
-
 function formatDuration(seconds){
-if(seconds===null||seconds===undefined||!Number.isFinite(Number(seconds))){
-return "Waktu tidak tercatat";
-}
-
+if(seconds===null||seconds===undefined||!Number.isFinite(Number(seconds)))return "Waktu tidak tercatat";
 let total=Math.max(0,Math.floor(Number(seconds)));
-const hours=Math.floor(total/3600);
-const minutes=Math.floor((total%3600)/60);
-const secs=total%60;
-
+const hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
 if(hours>0)return `${hours} jam ${minutes} menit ${secs} detik`;
 if(minutes>0)return `${minutes} menit ${secs} detik`;
 return `${secs} detik`;
 }
-
 function showMessage(elementId,message,isError=false){
 const element=document.getElementById(elementId);
 element.className="message"+(isError?" error":"");
 element.textContent=message;
 }
-
 function showPage(pageId){
-const pages=[
-"startSection",
-"examSection",
-"resultSection",
-"reviewSection",
-"leaderboardSection"
-];
-
-pages.forEach(id=>{
+["startSection","examSection","resultSection","reviewSection","leaderboardSection"].forEach(id=>{
 document.getElementById(id).classList.toggle("hidden",id!==pageId);
 });
-
 window.scrollTo({top:0,behavior:"smooth"});
 }
-
-function backToResult(){
-showPage("resultSection");
-}
-
-function openReviewPage(){
-renderReview(lastReviewData);
-showPage("reviewSection");
-}
-
-async function openLeaderboardPage(){
-showPage("leaderboardSection");
-await loadLeaderboard(selectedExam.id,currentResultId);
-}
+function backToResult(){showPage("resultSection")}
+function openReviewPage(){renderReview(lastReviewData);showPage("reviewSection")}
+async function openLeaderboardPage(){showPage("leaderboardSection");await loadLeaderboard(selectedExam.id,currentResultId)}
 
 async function loadExams(){
 try{
 const response=await fetch("/api/exams",{cache:"no-store"});
 const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal mengambil daftar ujian.");
-}
-
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil daftar ujian.");
 exams=data.exams||[];
 examSelect.innerHTML='<option value="">-- Pilih ujian --</option>';
-
-if(exams.length===0){
-examSelect.innerHTML='<option value="">Belum ada ujian aktif</option>';
-showMessage("startMessage","Saat ini belum ada ujian yang tersedia.");
-return;
+if(exams.length===0){examSelect.innerHTML='<option value="">Belum ada ujian aktif</option>';showMessage("startMessage","Saat ini belum ada ujian yang tersedia.");return}
+exams.forEach(exam=>{const option=document.createElement("option");option.value=exam.id;option.textContent=exam.title;examSelect.appendChild(option)});
+}catch(error){examSelect.innerHTML='<option value="">Gagal memuat ujian</option>';showMessage("startMessage",error.message,true)}
 }
-
-exams.forEach(exam=>{
-const option=document.createElement("option");
-option.value=exam.id;
-option.textContent=exam.title;
-examSelect.appendChild(option);
-});
-
-}catch(error){
-examSelect.innerHTML='<option value="">Gagal memuat ujian</option>';
-showMessage("startMessage",error.message,true);
-}
-}
-
 examSelect.addEventListener("change",function(){
 selectedExam=exams.find(exam=>String(exam.id)===this.value)||null;
 const info=document.getElementById("examInfo");
-
-if(!selectedExam){
-info.classList.add("hidden");
-startButton.disabled=true;
-return;
-}
-
-info.innerHTML=`
-<strong>${escapeHTML(selectedExam.subject)}</strong><br>
-Kelas: ${escapeHTML(selectedExam.class_name)}<br>
-Durasi: ${escapeHTML(selectedExam.duration)} menit
-`;
-
-info.classList.remove("hidden");
-startButton.disabled=false;
+if(!selectedExam){info.classList.add("hidden");startButton.disabled=true;return}
+info.innerHTML=`<strong>${escapeHTML(selectedExam.subject)}</strong><br>Kelas: ${escapeHTML(selectedExam.class_name)}<br>Durasi: ${escapeHTML(selectedExam.duration)} menit`;
+info.classList.remove("hidden");startButton.disabled=false;
 });
 
 async function startExam(){
 studentName=document.getElementById("studentName").value.trim();
-
-if(!studentName){
-showMessage("startMessage","Masukkan nama lengkap terlebih dahulu.",true);
-return;
-}
-
-if(!selectedExam){
-showMessage("startMessage","Silakan pilih ujian terlebih dahulu.",true);
-return;
-}
-
-startButton.disabled=true;
-startButton.textContent="Memuat soal...";
-
+if(!studentName){showMessage("startMessage","Masukkan nama lengkap terlebih dahulu.",true);return}
+if(!selectedExam){showMessage("startMessage","Silakan pilih ujian terlebih dahulu.",true);return}
+startButton.disabled=true;startButton.textContent="Memuat soal...";
 try{
-const response=await fetch(
-"/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),
-{cache:"no-store"}
-);
-
+const response=await fetch("/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),{cache:"no-store"});
 const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal mengambil soal.");
-}
-
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil soal.");
 questions=data.questions||[];
-
-if(questions.length===0){
-throw new Error("Ujian ini belum memiliki soal.");
-}
-
-answers={};
-currentQuestion=0;
-submitting=false;
-currentResultId=null;
-lastReviewData=[];
-remainingSeconds=Number(selectedExam.duration)*60;
-examStartedAt=new Date().toISOString();
-
+if(questions.length===0)throw new Error("Ujian ini belum memiliki soal.");
+answers={};currentQuestion=0;submitting=false;currentResultId=null;lastReviewData=[];
+remainingSeconds=Number(selectedExam.duration)*60;examStartedAt=new Date().toISOString();
 document.getElementById("examTitle").textContent=selectedExam.title;
 document.getElementById("examSubject").textContent=selectedExam.subject;
-document.getElementById("studentInfo").textContent=
-studentName+" | Kelas "+selectedExam.class_name;
-
+document.getElementById("studentInfo").textContent=studentName+" | Kelas "+selectedExam.class_name;
 showPage("examSection");
-
 document.getElementById("finishButton").disabled=false;
 document.getElementById("examMessage").innerHTML="";
-
-renderQuestion();
-updateTimer();
-
-timerInterval=setInterval(()=>{
-remainingSeconds--;
-updateTimer();
-
-if(remainingSeconds<=0){
-clearInterval(timerInterval);
-finishExam();
+renderQuestion();updateTimer();
+timerInterval=setInterval(()=>{remainingSeconds--;updateTimer();if(remainingSeconds<=0){clearInterval(timerInterval);finishExam()}},1000);
+}catch(error){showMessage("startMessage",error.message,true);startButton.disabled=false;startButton.textContent="Mulai Ujian"}
 }
-},1000);
-
-}catch(error){
-showMessage("startMessage",error.message,true);
-startButton.disabled=false;
-startButton.textContent="Mulai Ujian";
-}
-}
-
 function renderQuestion(){
 const question=questions[currentQuestion];
-
-const options=[
-["A",question.option_a],
-["B",question.option_b],
-["C",question.option_c],
-["D",question.option_d],
-["E",question.option_e]
-];
-
+const options=[["A",question.option_a],["B",question.option_b],["C",question.option_c],["D",question.option_d],["E",question.option_e]];
 document.getElementById("questionArea").innerHTML=`
 <div class="question-number">SOAL ${currentQuestion+1} DARI ${questions.length}</div>
 <div class="question-text">${escapeHTML(question.question_text)}</div>
-<div>
-${options.map(([letter,value])=>`
-<label class="option">
-<input type="radio" name="answer" value="${letter}" ${answers[question.id]===letter?"checked":""}>
-<span><strong>${letter}.</strong> ${escapeHTML(value)}</span>
-</label>
-`).join("")}
-</div>
-`;
-
-document.querySelectorAll('input[name="answer"]').forEach(input=>{
-input.addEventListener("change",function(){
-answers[question.id]=this.value;
-});
-});
-
+<div>${options.map(([letter,value])=>`<label class="option"><input type="radio" name="answer" value="${letter}" ${answers[question.id]===letter?"checked":""}><span><strong>${letter}.</strong> ${escapeHTML(value)}</span></label>`).join("")}</div>`;
+document.querySelectorAll('input[name="answer"]').forEach(input=>input.addEventListener("change",function(){answers[question.id]=this.value}));
 document.getElementById("prevButton").disabled=currentQuestion===0;
 document.getElementById("nextButton").disabled=currentQuestion===questions.length-1;
-
-document.getElementById("progressBar").style.width=
-((currentQuestion+1)/questions.length*100)+"%";
+document.getElementById("progressBar").style.width=((currentQuestion+1)/questions.length*100)+"%";
 }
-
-function moveQuestion(step){
-const next=currentQuestion+step;
-if(next<0||next>=questions.length)return;
-currentQuestion=next;
-renderQuestion();
-}
-
+function moveQuestion(step){const next=currentQuestion+step;if(next<0||next>=questions.length)return;currentQuestion=next;renderQuestion()}
 function updateTimer(){
-const minutes=Math.floor(remainingSeconds/60);
-const seconds=remainingSeconds%60;
-
-document.getElementById("timer").textContent=
-String(minutes).padStart(2,"0")+":"+
-String(seconds).padStart(2,"0");
+const minutes=Math.floor(remainingSeconds/60),seconds=remainingSeconds%60;
+document.getElementById("timer").textContent=String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
 }
-
 function confirmFinish(){
-const answered=Object.keys(answers).length;
-const unanswered=questions.length-answered;
-
-const message=unanswered>0
-?`Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`
-:"Apakah kamu yakin ingin menyelesaikan ujian?";
-
+const unanswered=questions.length-Object.keys(answers).length;
+const message=unanswered>0?`Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`:"Apakah kamu yakin ingin menyelesaikan ujian?";
 if(confirm(message))finishExam();
 }
-
 function renderReview(review){
 const area=document.getElementById("reviewArea");
-
-if(!Array.isArray(review)||review.length===0){
-area.innerHTML='<div class="message">Data jawaban tidak diterima dari server.</div>';
-return;
-}
-
+if(!Array.isArray(review)||review.length===0){area.innerHTML='<div class="message">Data jawaban tidak diterima dari server.</div>';return}
 area.innerHTML=review.map((item,index)=>{
 const options=Object.entries(item.options||{});
-
-return `
-<div class="review-item">
-<div class="question-number">SOAL ${index+1}</div>
-<div class="review-question">${escapeHTML(item.question_text)}</div>
-
-${options.map(([letter,value])=>{
-let className="review-option";
-if(letter===item.correct_answer)className+=" correct";
-else if(letter===item.selected_answer&&!item.is_correct)className+=" wrong";
-
-return `
-<div class="${className}">
-<strong>${letter}.</strong> ${escapeHTML(value)}
-${letter===item.correct_answer?" — Jawaban benar":""}
-${letter===item.selected_answer?" — Jawaban kamu":""}
-</div>
-`;
-}).join("")}
-
-<p class="review-status" style="color:${item.is_correct?"#86efac":"#fca5a5"}">
-${item.is_correct?"✓ Jawaban kamu benar":"✗ Jawaban kamu salah atau belum dijawab"}
-</p>
-
-<div class="muted">Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}</div>
-<div class="muted">Kunci jawaban: ${escapeHTML(item.correct_answer)}</div>
-</div>
-`;
+return `<div class="review-item"><div class="question-number">SOAL ${index+1}</div><div class="review-question">${escapeHTML(item.question_text)}</div>
+${options.map(([letter,value])=>{let className="review-option";if(letter===item.correct_answer)className+=" correct";else if(letter===item.selected_answer&&!item.is_correct)className+=" wrong";return `<div class="${className}"><strong>${letter}.</strong> ${escapeHTML(value)}${letter===item.correct_answer?" — Jawaban benar":""}${letter===item.selected_answer?" — Jawaban kamu":""}</div>`}).join("")}
+<p class="review-status" style="color:${item.is_correct?"var(--success-text)":"var(--wrong-text)"}">${item.is_correct?"✓ Jawaban kamu benar":"✗ Jawaban kamu salah atau belum dijawab"}</p>
+<div class="muted">Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}</div><div class="muted">Kunci jawaban: ${escapeHTML(item.correct_answer)}</div></div>`;
 }).join("");
 }
-
 async function loadLeaderboard(examId,currentResultId){
 const area=document.getElementById("leaderboardArea");
 area.innerHTML='<div class="leaderboard-empty">Memuat papan peringkat...</div>';
-
 try{
-const response=await fetch(
-"/api/leaderboard?exam_id="+encodeURIComponent(examId),
-{cache:"no-store"}
-);
-
+const response=await fetch("/api/leaderboard?exam_id="+encodeURIComponent(examId),{cache:"no-store"});
 const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal memuat papan peringkat.");
-}
-
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal memuat papan peringkat.");
 renderLeaderboard(data,currentResultId);
-
-}catch(error){
-area.innerHTML=`
-<div class="message error">
-Papan peringkat belum dapat dimuat: ${escapeHTML(error.message)}
-</div>
-`;
+}catch(error){area.innerHTML=`<div class="message error">Papan peringkat belum dapat dimuat: ${escapeHTML(error.message)}</div>`}
 }
-}
-
 function renderLeaderboard(data,currentResultId){
-const area=document.getElementById("leaderboardArea");
-const participants=data.leaderboard||[];
-
-if(participants.length===0){
-area.innerHTML='<div class="leaderboard-empty">Belum ada peserta yang menyelesaikan ujian ini.</div>';
-return;
-}
-
-function isCurrentParticipant(person){
-return Number(person.result_id)===Number(currentResultId);
-}
-
+const area=document.getElementById("leaderboardArea"),participants=data.leaderboard||[];
+if(participants.length===0){area.innerHTML='<div class="leaderboard-empty">Belum ada peserta yang menyelesaikan ujian ini.</div>';return}
+function isCurrentParticipant(person){return Number(person.result_id)===Number(currentResultId)}
 function medalCard(person){
-let medal="";
-let title="";
-let className="";
-
-if(person.rank===1){
-medal="🥇";
-title="Grand Champion";
-className="first";
-}else if(person.rank===2){
-medal="🥈";
-title="Elite Achiever";
-className="second";
-}else{
-medal="🥉";
-title="Rising Star";
-className="third";
+let medal="",title="",className="";
+if(person.rank===1){medal="🥇";title="Grand Champion";className="first"}
+else if(person.rank===2){medal="🥈";title="Elite Achiever";className="second"}
+else{medal="🥉";title="Rising Star";className="third"}
+return `<div class="podium-card ${className} ${isCurrentParticipant(person)?"is-you":""}"><div class="podium-medal">${medal}</div><div class="podium-rank">PERINGKAT ${person.rank}</div><div class="podium-title">${title}</div><div class="podium-name">${escapeHTML(person.student_name)}</div><div class="podium-class">Kelas ${escapeHTML(person.class_name)}</div><div class="podium-score">${escapeHTML(person.score)}<small> poin</small></div><div class="podium-duration">⏱ ${escapeHTML(formatDuration(person.duration_seconds))}</div>${isCurrentParticipant(person)?'<div class="you-label">Kamu</div>':''}</div>`;
 }
-
-return `
-<div class="podium-card ${className} ${isCurrentParticipant(person)?"is-you":""}">
-<div class="podium-medal">${medal}</div>
-<div class="podium-rank">PERINGKAT ${person.rank}</div>
-<div class="podium-title">${title}</div>
-<div class="podium-name">${escapeHTML(person.student_name)}</div>
-<div class="podium-class">Kelas ${escapeHTML(person.class_name)}</div>
-<div class="podium-score">${escapeHTML(person.score)}<small> poin</small></div>
-<div class="podium-duration">⏱ ${escapeHTML(formatDuration(person.duration_seconds))}</div>
-${isCurrentParticipant(person)?'<div class="you-label">Kamu</div>':''}
-</div>
-`;
-}
-
-let html=`
-<div class="leaderboard-total">
-${participants.length} peserta telah menyelesaikan ujian
-</div>
-`;
-
-const topThree=participants.slice(0,3);
-const podiumOrder=[topThree[1],topThree[0],topThree[2]].filter(Boolean);
-
-html+=`
-<div class="podium">
-${podiumOrder.map(person=>medalCard(person)).join("")}
-</div>
-`;
-
+let html=`<div class="leaderboard-total">${participants.length} peserta telah menyelesaikan ujian</div>`;
+const topThree=participants.slice(0,3),podiumOrder=[topThree[1],topThree[0],topThree[2]].filter(Boolean);
+html+=`<div class="podium">${podiumOrder.map(person=>medalCard(person)).join("")}</div>`;
 const others=participants.slice(3);
-
-if(others.length>0){
-html+='<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>';
-
-html+=others.map(person=>`
-<div class="leaderboard-row ${isCurrentParticipant(person)?"is-you":""}">
-<div class="leaderboard-rank">${person.rank}</div>
-<div class="leaderboard-person">
-<strong>${escapeHTML(person.student_name)}</strong>
-<span>
-Kelas ${escapeHTML(person.class_name)}
-<br>
-⏱ ${escapeHTML(formatDuration(person.duration_seconds))}
-${isCurrentParticipant(person)?" · Kamu":""}
-</span>
-</div>
-<div class="leaderboard-points">
-${escapeHTML(person.score)} <small>poin</small>
-</div>
-</div>
-`).join("");
-}
-
+if(others.length>0){html+='<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>';html+=others.map(person=>`<div class="leaderboard-row ${isCurrentParticipant(person)?"is-you":""}"><div class="leaderboard-rank">${person.rank}</div><div class="leaderboard-person"><strong>${escapeHTML(person.student_name)}</strong><span>Kelas ${escapeHTML(person.class_name)}<br>⏱ ${escapeHTML(formatDuration(person.duration_seconds))}${isCurrentParticipant(person)?" · Kamu":""}</span></div><div class="leaderboard-points">${escapeHTML(person.score)} <small>poin</small></div></div>`).join("")}
 area.innerHTML=html;
 }
-
 async function finishExam(){
 if(submitting)return;
-
-submitting=true;
-clearInterval(timerInterval);
-
+submitting=true;clearInterval(timerInterval);
 document.getElementById("finishButton").disabled=true;
 document.getElementById("prevButton").disabled=true;
 document.getElementById("nextButton").disabled=true;
-
 showMessage("examMessage","Sedang mengirim jawaban dan menghitung nilai...");
-
 try{
-const response=await fetch("/api/submit",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-student_name:studentName,
-class_name:selectedExam.class_name,
-exam_id:selectedExam.id,
-started_at:examStartedAt,
-answers:answers
-})
-});
-
+const response=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({student_name:studentName,class_name:selectedExam.class_name,exam_id:selectedExam.id,started_at:examStartedAt,answers:answers})});
 const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal mengirim jawaban.");
-}
-
-if(!data.result_id){
-throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
-}
-
-currentResultId=data.result_id;
-lastReviewData=data.review||[];
-
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengirim jawaban.");
+if(!data.result_id)throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
+currentResultId=data.result_id;lastReviewData=data.review||[];
 document.getElementById("finalScore").textContent=data.score;
 document.getElementById("correctCount").textContent=data.correct;
-document.getElementById("wrongCount").textContent=
-Number(data.total_questions)-Number(data.correct);
-
-document.getElementById("resultInfo").innerHTML=`
-<strong>Nama:</strong> ${escapeHTML(studentName)}<br>
-<strong>Ujian:</strong> ${escapeHTML(selectedExam.title)}<br>
-<strong>Mata pelajaran:</strong> ${escapeHTML(selectedExam.subject)}<br>
-<strong>Total soal:</strong> ${escapeHTML(data.total_questions)}
-`;
-
+document.getElementById("wrongCount").textContent=Number(data.total_questions)-Number(data.correct);
+document.getElementById("resultInfo").innerHTML=`<strong>Nama:</strong> ${escapeHTML(studentName)}<br><strong>Ujian:</strong> ${escapeHTML(selectedExam.title)}<br><strong>Mata pelajaran:</strong> ${escapeHTML(selectedExam.subject)}<br><strong>Total soal:</strong> ${escapeHTML(data.total_questions)}`;
 showPage("resultSection");
-
-}catch(error){
-submitting=false;
-document.getElementById("finishButton").disabled=false;
-showMessage("examMessage",error.message,true);
+}catch(error){submitting=false;document.getElementById("finishButton").disabled=false;showMessage("examMessage",error.message,true)}
 }
-}
-
 loadExams();
 </script>
 </body>
