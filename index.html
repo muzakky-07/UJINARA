@@ -162,7 +162,6 @@ h1{font-size:22px}
 <h2 class="review-title">Hasil Jawaban</h2>
 <div id="reviewArea"></div>
 
-<!-- PAPAN PERINGKAT -->
 <section class="leaderboard-section">
 <div class="leaderboard-heading">
 <h2>🏆 Papan Peringkat</h2>
@@ -188,6 +187,7 @@ let remainingSeconds=0;
 let timerInterval=null;
 let studentName="";
 let submitting=false;
+let examStartedAt=null;
 
 const examSelect=document.getElementById("examSelect");
 const startButton=document.getElementById("startButton");
@@ -293,6 +293,9 @@ answers={};
 currentQuestion=0;
 submitting=false;
 remainingSeconds=Number(selectedExam.duration)*60;
+
+/* CATAT WAKTU MULAI SAAT SOAL SIAP DITAMPILKAN */
+examStartedAt=new Date().toISOString();
 
 document.getElementById("examTitle").textContent=selectedExam.title;
 document.getElementById("examSubject").textContent=selectedExam.subject;
@@ -581,6 +584,7 @@ body:JSON.stringify({
 student_name:studentName,
 class_name:selectedExam.class_name,
 exam_id:selectedExam.id,
+started_at:examStartedAt,
 answers:answers
 })
 });
