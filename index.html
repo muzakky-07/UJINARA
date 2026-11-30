@@ -18,37 +18,65 @@ const examSelect=document.getElementById("examSelect");
 const startButton=document.getElementById("startButton");
 
 /* TEMA */
+
 function setTheme(theme){
-const allowed=["dark","light","purple","green"];
-if(!allowed.includes(theme))theme="dark";
-document.documentElement.dataset.theme=theme;
-try{localStorage.setItem("ujinara-theme",theme)}catch(error){}
-document.querySelectorAll("[data-theme-choice]").forEach(button=>{
-button.classList.toggle("active",button.dataset.themeChoice===theme);
-});
-document.getElementById("themeMenu").classList.remove("open");
-document.getElementById("themeToggle").setAttribute("aria-expanded","false");
+  const allowed = ["dark", "light", "purple", "green"];
+
+  if (!allowed.includes(theme)) theme = "dark";
+
+  document.documentElement.dataset.theme = theme;
+
+  try {
+    localStorage.setItem("ujinara-theme", theme);
+  } catch(error) {}
+
+  document.querySelectorAll("[data-theme-choice]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.themeChoice === theme
+    );
+  });
+
+  const menu = document.getElementById("themeMenu");
+  const toggle = document.getElementById("themeToggle");
+
+  if (menu) menu.classList.remove("open");
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
 }
 
 function toggleThemeMenu(){
-const menu=document.getElementById("themeMenu");
-const opened=menu.classList.toggle("open");
-document.getElementById("themeToggle").setAttribute("aria-expanded",String(opened));
+  const menu = document.getElementById("themeMenu");
+  const toggle = document.getElementById("themeToggle");
+
+  if (!menu || !toggle) return;
+
+  const opened = menu.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", String(opened));
 }
 
 (function loadSavedTheme(){
-let saved="dark";
-try{saved=localStorage.getItem("ujinara-theme")||"dark"}catch(error){}
-setTheme(saved);
+  let saved = "dark";
+
+  try {
+    saved = localStorage.getItem("ujinara-theme") || "dark";
+  } catch(error) {}
+
+  setTheme(saved);
 })();
 
-document.addEventListener("click",function(event){
-const menu=document.getElementById("themeMenu");
-const toggle=document.getElementById("themeToggle");
-if(menu&&!menu.contains(event.target)&&!toggle.contains(event.target)){
-menu.classList.remove("open");
-toggle.setAttribute("aria-expanded","false");
-}
+document.addEventListener("click", function(event){
+  const menu = document.getElementById("themeMenu");
+  const toggle = document.getElementById("themeToggle");
+
+  if (!menu || !toggle) return;
+
+  if (
+    !menu.contains(event.target) &&
+    !toggle.contains(event.target)
+  ) {
+    menu.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+  }
 });
 
 /* FUNGSI UMUM */
