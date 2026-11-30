@@ -1,136 +1,585 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UJINARA — Digital Examination Platform</title>
-<style>
-:root{--bg:#080b18;--panel:#11172b;--panel2:#171e38;--text:#f4f6ff;--muted:#9aa6c8;--violet:#8b5cf6;--cyan:#35d9f5;--line:#293353;--good:#35d39a;--bad:#ff6b83}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#242052 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
-.wrap{width:min(960px,92%);margin:auto;padding:28px 0 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:28px}.brand{font-weight:900;letter-spacing:2px;font-size:23px}.brand b{color:var(--cyan)}.tag{font-size:11px;color:#c6c9e8;border:1px solid #44416d;border-radius:30px;padding:8px 12px;letter-spacing:1px}
-.hero,.card{background:linear-gradient(145deg,#151b34ed,#101529ed);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 18px 55px #0005}.hero{margin-bottom:18px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-90px;top:-110px;background:#35d9f51a;filter:blur(8px)}
-.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(35px,7vw,58px);line-height:1.05;margin:12px 0}.hero h1 span{color:var(--cyan)}p{color:var(--muted);line-height:1.7}.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.chip{font-size:12px;padding:8px 12px;border:1px solid #343d61;border-radius:30px;color:#d9def8}
-h2{margin:0 0 8px;font-size:22px}label{display:block;margin:15px 0 7px;color:#dce2ff;font-size:13px}input{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #394466;background:#0b1022;color:white;font:inherit;outline:none}input:focus{border-color:var(--cyan)}
-button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(90deg,var(--violet),#5968e9);color:white;font-weight:800;font-size:14px;cursor:pointer}button:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:not-allowed}.primary{width:100%;margin-top:18px}.muted{font-size:13px}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.examhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.timer{background:#202b4b;border:1px solid #3b4b75;padding:10px 14px;border-radius:12px;color:var(--cyan);font-weight:900;font-variant-numeric:tabular-nums}
-.progress{height:7px;background:#27304d;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .2s}
-.qmeta{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:1px}.question{font-size:19px;line-height:1.5;margin:12px 0 18px}.choice{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid #35405f;border-radius:13px;margin:9px 0;cursor:pointer;background:#ffffff05}.choice:hover{border-color:var(--cyan)}.choice input{width:auto;margin-top:4px;accent-color:var(--violet)}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.secondary{background:#2b3454}.score{text-align:center;font-size:58px;font-weight:950;color:var(--cyan)}.review{border-top:1px solid var(--line);padding:15px 0}.correct{color:var(--good)}.wrong{color:var(--bad)}footer{text-align:center;color:#737f9f;font-size:12px;margin-top:24px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.hero,.card{padding:21px}.top{align-items:flex-start;flex-direction:column}.actions button{flex:1}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UJINARA - Ujian Online</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1220;
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 22px;
+      background: #111c30;
+      border-bottom: 1px solid #26344c;
+    }
+
+    .header-inner, main {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .brand {
+      font-size: 25px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #60a5fa;
+    }
+
+    .tagline {
+      color: #94a3b8;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    main { padding: 28px 18px 50px; }
+
+    .card {
+      background: #142137;
+      border: 1px solid #293b56;
+      border-radius: 15px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2 { margin-top: 0; }
+    h1 { font-size: 25px; }
+    h2 { font-size: 20px; }
+
+    p { line-height: 1.6; color: #b8c5d8; }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid #40516b;
+      background: #0d192b;
+      color: white;
+      font-size: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 22px;
+    }
+
+    .secondary { background: #334155; }
+    .danger { background: #b91c1c; }
+
+    .exam-info {
+      background: #0d192b;
+      border: 1px solid #293b56;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 15px;
+      color: #cbd5e1;
+      line-height: 1.8;
+    }
+
+    .muted { color: #94a3b8; font-size: 13px; }
+    .hidden { display: none !important; }
+
+    .exam-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .timer {
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .progress {
+      height: 7px;
+      background: #293b56;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 15px 0 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: #3b82f6;
+      transition: width .2s;
+    }
+
+    .question-number {
+      color: #60a5fa;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      line-height: 1.7;
+      color: white;
+      white-space: pre-wrap;
+    }
+
+    .option {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      margin-top: 10px;
+      border: 1px solid #40516b;
+      border-radius: 10px;
+      cursor: pointer;
+      line-height: 1.5;
+      color: #dbeafe;
+    }
+
+    .option:hover { background: #1d304d; }
+
+    .option input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: #3b82f6;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .navigation button { flex: 1; }
+
+    .result-score {
+      font-size: 48px;
+      font-weight: bold;
+      color: #60a5fa;
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    .message {
+      padding: 13px;
+      border-radius: 9px;
+      background: #26364e;
+      color: #dbeafe;
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+
+    .error {
+      background: #451a1a;
+      color: #fecaca;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      padding: 25px;
+      font-size: 12px;
+    }
+  </style>
 </head>
+
 <body>
-<div class="wrap">
- <header class="top"><div class="brand">✦ UJINARA<b>.</b></div><div class="tag">DIGITAL EXAMINATION PLATFORM</div></header>
- <section class="hero">
-  <div class="eyebrow">LEARN. TEST. ACHIEVE.</div>
-  <h1>Uji kemampuanmu.<br><span>Raih hasil terbaik.</span></h1>
-  <p>Platform ujian digital yang dirancang untuk membantu proses evaluasi belajar dengan pengalaman yang sederhana, fokus, dan modern.</p>
-  <div class="chips"><span class="chip">KIMIA KELAS XII</span><span class="chip">25 SOAL</span><span class="chip">PILIHAN A–E</span><span class="chip">60 MENIT</span></div>
- </section>
- <section class="card" id="start">
-  <h2>Siapkan dirimu</h2><p class="muted">Masukkan identitas sebelum memulai ujian Kimia.</p>
-  <div class="grid"><div><label for="student">Nama lengkap</label><input id="student" placeholder="Masukkan nama lengkap"></div><div><label for="className">Kelas</label><input id="className" placeholder="Contoh: XII F1"></div></div>
-  <button class="primary" onclick="startExam()">MULAI UJIAN <span>→</span></button>
-  <p class="muted">Pastikan koneksi internet stabil. Waktu mulai berjalan setelah tombol ditekan.</p>
- </section>
- <section class="card hidden" id="exam">
-  <div class="examhead"><div><div class="qmeta" id="studentInfo"></div><h2>Ujian Kimia XII</h2></div><div class="timer" id="timer">60:00</div></div>
-  <div class="progress"><div class="bar" id="bar"></div></div>
-  <div class="qmeta" id="qcount"></div><div class="question" id="question"></div><div id="choices"></div>
-  <div class="actions"><button class="secondary" id="prev" onclick="move(-1)">← Sebelumnya</button><button id="next" onclick="move(1)">Berikutnya →</button></div>
-  <button class="primary" id="finish" onclick="finishExam()" style="background:linear-gradient(90deg,#087e74,#25bd9a)">KUMPULKAN JAWABAN</button>
- </section>
- <section class="card hidden" id="result"><h2>Hasil ujian</h2><p id="resultName" class="muted"></p><div class="score" id="score">0</div><p id="scoreText" style="text-align:center"></p><div id="review"></div><button class="primary" onclick="location.reload()">KEMBALI KE BERANDA</button></section>
- <footer>UJINARA © 2026 · Learn. Test. Achieve.</footer>
-</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">UJINARA</div>
+    <div class="tagline">Ujian Online Terintegrasi</div>
+  </div>
+</header>
+
+<main>
+
+  <section id="startSection" class="card">
+    <h1>Selamat Datang</h1>
+    <p>Silakan isi identitas dan pilih ujian yang akan kamu kerjakan.</p>
+
+    <label for="studentName">Nama lengkap</label>
+    <input id="studentName" type="text" placeholder="Masukkan nama lengkap">
+
+    <label for="examSelect">Pilih ujian</label>
+    <select id="examSelect">
+      <option value="">Memuat daftar ujian...</option>
+    </select>
+
+    <div id="examInfo" class="exam-info hidden"></div>
+
+    <button id="startButton" class="primary" onclick="startExam()" disabled>
+      Mulai Ujian
+    </button>
+
+    <div id="startMessage"></div>
+  </section>
+
+  <section id="examSection" class="card hidden">
+    <div class="exam-top">
+      <div>
+        <div class="muted" id="examSubject"></div>
+        <h2 id="examTitle"></h2>
+        <div class="muted" id="studentInfo"></div>
+      </div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="questionArea"></div>
+
+    <div class="navigation">
+      <button class="secondary" id="prevButton" onclick="moveQuestion(-1)">
+        Sebelumnya
+      </button>
+      <button id="nextButton" onclick="moveQuestion(1)">
+        Berikutnya
+      </button>
+    </div>
+
+    <button class="danger primary" id="finishButton" onclick="confirmFinish()">
+      Selesaikan Ujian
+    </button>
+
+    <div id="examMessage"></div>
+  </section>
+
+  <section id="resultSection" class="card hidden">
+    <h1 style="text-align:center">Ujian Selesai</h1>
+    <p style="text-align:center">Jawaban kamu telah diproses.</p>
+
+    <div class="result-score" id="finalScore">0</div>
+
+    <div class="exam-info" id="resultInfo"></div>
+    <div class="message">
+      Hasil ujian berhasil disimpan. Silakan hubungi pengawas jika membutuhkan informasi lebih lanjut.
+    </div>
+  </section>
+
+</main>
+
+<footer>UJINARA &copy; 2026</footer>
+
 <script>
-const questions = [
-{q:"Larutan berikut memiliki konsentrasi sama. Larutan manakah yang diperkirakan mempunyai titik beku paling rendah?",o:["Glukosa","Urea","NaCl","CaCl₂","AlCl₃"],a:4,e:"Penurunan titik beku bergantung pada jumlah partikel terlarut. AlCl₃ terurai ideal menjadi empat ion."},
-{q:"Data massa cairan yang menguap: menit ke-0 = 100 g, menit ke-2 = 80 g, menit ke-4 = 65 g, menit ke-6 = 55 g. Pada interval manakah laju penguapan paling besar?",o:["0–2 menit","2–4 menit","4–6 menit","Semua sama","Tidak dapat ditentukan"],a:0,e:"Kehilangan massa pada 0–2 menit adalah 20 g, paling besar untuk interval dua menit."},
-{q:"Dalam campuran terdapat 2 mol etanol dan 8 mol air. Fraksi mol etanol adalah ...",o:["0,10","0,20","0,25","0,40","0,80"],a:1,e:"Fraksi mol etanol = 2/(2+8) = 0,20."},
-{q:"Tekanan uap pelarut murni 120 mmHg. Jika fraksi mol pelarut dalam larutan 0,8, tekanan uap larutan adalah ...",o:["24 mmHg","80 mmHg","90 mmHg","96 mmHg","120 mmHg"],a:3,e:"Menurut hukum Raoult, P = X pelarut × P° = 0,8 × 120 = 96 mmHg."},
-{q:"Sebanyak 18 g glukosa (Mr 180) dilarutkan dalam 500 g air. Jika Kb air = 0,52 °C/m, titik didih larutan adalah ...",o:["100,0104 °C","100,052 °C","100,104 °C","100,520 °C","101,040 °C"],a:2,e:"Mol glukosa 0,1; molalitas 0,2 m; ΔTb = 0,104 °C sehingga Tb = 100,104 °C."},
-{q:"Sebanyak 2 g zat nonelektrolit dilarutkan dalam 100 g air. Jika kenaikan titik didih 0,26 °C dan Kb air 0,52 °C/m, Mr zat tersebut adalah ...",o:["20","30","40","50","80"],a:2,e:"Molalitas = 0,26/0,52 = 0,5 m. Mol zat = 0,5 × 0,1 = 0,05 mol. Mr = 2/0,05 = 40."},
-{q:"Salah satu manfaat sifat koligatif larutan dalam kehidupan sehari-hari adalah penggunaan etilen glikol pada radiator kendaraan. Fungsinya adalah ...",o:["Menaikkan titik beku dan menurunkan titik didih","Menurunkan titik beku dan menaikkan titik didih","Menaikkan tekanan uap","Menghilangkan kalor mesin","Mempercepat pembentukan karat"],a:1,e:"Etilen glikol membantu menurunkan titik beku dan menaikkan titik didih cairan radiator."},
-{q:"Penambahan garam pada es saat pembuatan es putar bertujuan untuk ...",o:["Menaikkan titik beku es","Menurunkan titik beku campuran sehingga lebih dingin","Menaikkan tekanan uap air","Mempercepat penguapan garam","Mengubah garam menjadi gas"],a:1,e:"Garam menurunkan titik beku air sehingga campuran es-garam dapat bersuhu di bawah 0 °C."},
-{q:"Tekanan osmotik larutan nonelektrolit 0,1 M pada 300 K adalah ... (R = 0,082 L atm mol⁻¹ K⁻¹)",o:["0,246 atm","1,00 atm","2,46 atm","24,6 atm","246 atm"],a:2,e:"π = MRT = 0,1 × 0,082 × 300 = 2,46 atm."},
-{q:"Diketahui E° Cu²⁺/Cu = +0,34 V dan E° Zn²⁺/Zn = −0,76 V. Potensial sel Zn|Zn²⁺||Cu²⁺|Cu adalah ...",o:["−1,10 V","−0,42 V","+0,42 V","+0,76 V","+1,10 V"],a:4,e:"E°sel = E°katode − E°anode = 0,34 − (−0,76) = 1,10 V."},
-{q:"Pada reaksi Zn + Cu²⁺ → Zn²⁺ + Cu, pernyataan yang benar adalah ...",o:["Zn mengalami oksidasi dan Cu²⁺ mengalami reduksi","Zn mengalami reduksi dan Cu²⁺ mengalami oksidasi","Keduanya mengalami oksidasi","Keduanya mengalami reduksi","Tidak terjadi perpindahan elektron"],a:0,e:"Zn melepas elektron menjadi Zn²⁺, sedangkan Cu²⁺ menerima elektron menjadi Cu."},
-{q:"Diketahui E° Ag⁺/Ag = +0,80 V dan E° Fe²⁺/Fe = −0,44 V. Potensial sel standar untuk Fe|Fe²⁺||Ag⁺|Ag adalah ...",o:["0,36 V","0,44 V","0,80 V","1,24 V","−1,24 V"],a:3,e:"E°sel = 0,80 − (−0,44) = 1,24 V."},
-{q:"Pada baterai kering (sel Leclanché), bagian yang berfungsi sebagai anode adalah ...",o:["Batang seng","Batang karbon","MnO₂","Pasta elektrolit","Karbon dioksida"],a:0,e:"Wadah seng bertindak sebagai anode pada baterai kering."},
-{q:"Arus 2 A dialirkan selama 965 sekon ke dalam larutan AgNO₃. Jika Ar Ag = 108 dan F = 96.500 C/mol, massa Ag yang mengendap adalah ...",o:["0,54 g","1,08 g","2,16 g","4,32 g","10,8 g"],a:2,e:"Q = It = 1930 C. Massa Ag = (108 × 1930)/(96500 × 1) = 2,16 g."},
-{q:"Arus 2 A digunakan untuk mengendapkan 3,175 g Cu dari larutan CuSO₄. Jika Ar Cu = 63,5 dan F = 96.500 C/mol, waktu yang diperlukan adalah ...",o:["965 s","1.930 s","3.860 s","4.825 s","9.650 s"],a:3,e:"Mol Cu = 3,175/63,5 = 0,05. Elektron = 0,1 mol; Q = 9650 C; t = Q/I = 4825 s."},
-{q:"Arus 1 A dialirkan selama 9.650 sekon ke larutan Ni²⁺. Jika Ar Ni = 58,7 dan F = 96.500 C/mol, massa Ni yang mengendap sekitar ...",o:["1,47 g","2,94 g","5,87 g","11,74 g","29,35 g"],a:1,e:"Mol elektron = 9650/96500 = 0,1; mol Ni = 0,05; massa = 0,05 × 58,7 = 2,935 g."},
-{q:"Faktor yang mempercepat korosi besi adalah ...",o:["Udara kering tanpa air","Lingkungan lembap dan mengandung garam","Lapisan cat utuh","Pelapisan krom","Penyimpanan dalam minyak"],a:1,e:"Air dan elektrolit seperti garam mempercepat proses elektrokimia korosi."},
-{q:"Cara mencegah korosi pada besi dengan melapisi permukaannya menggunakan seng disebut ...",o:["Elektrolisis","Distilasi","Galvanisasi","Polimerisasi","Netralisasi"],a:2,e:"Galvanisasi adalah pelapisan besi dengan seng untuk melindungi dari korosi."},
-{q:"Salah satu persamaan reaksi pembentukan awal karat besi yang sering digunakan adalah ...",o:["2Fe + O₂ → 2FeO","4Fe + 3O₂ + 6H₂O → 4Fe(OH)₃","Fe + H₂ → FeH₂","Fe₂O₃ + H₂O → Fe","Fe + Cl₂ → FeCl₂"],a:1,e:"Besi bereaksi dengan oksigen dan air membentuk Fe(OH)₃ sebagai tahap dalam proses pembentukan karat."},
-{q:"Logam yang dapat digunakan sebagai anode korban untuk melindungi lambung kapal dari korosi adalah ...",o:["Emas","Perak","Magnesium","Tembaga","Platina"],a:2,e:"Magnesium lebih mudah teroksidasi daripada besi sehingga melindungi besi sebagai anode korban."},
-{q:"Kondisi yang paling mendukung terjadinya korosi pada besi adalah ...",o:["Besi disimpan dalam ruang vakum","Besi berada di udara kering","Besi bersentuhan dengan logam lebih mulia dalam lingkungan air laut","Besi dilapisi cat","Besi direndam dalam minyak"],a:2,e:"Air laut bertindak sebagai elektrolit; kontak dengan logam lebih mulia dapat mempercepat korosi pada besi."},
-{q:"Bilangan oksidasi sulfur (S) dalam H₂SO₄ adalah ...",o:["−2","0","+2","+4","+6"],a:4,e:"2(+1) + S + 4(−2) = 0, sehingga S = +6."},
-{q:"Sebanyak 9 g glukosa (Mr 180) dilarutkan dalam 100 g air. Jika Kf air = 1,86 °C/m, titik beku larutan adalah ...",o:["−0,093 °C","−0,465 °C","−0,930 °C","−1,860 °C","+0,930 °C"],a:2,e:"Mol glukosa = 0,05; molalitas = 0,5 m; ΔTf = 1,86 × 0,5 = 0,93 °C."},
-{q:"Bilangan oksidasi Cr dalam K₂Cr₂O₇ adalah ...",o:["−2","0","+2","+3","+6"],a:4,e:"2(+1) + 2Cr + 7(−2) = 0, sehingga Cr = +6."},
-{q:"Pemanfaatan reaksi redoks dalam kehidupan sehari-hari terdapat pada penggunaan pemutih pakaian. Zat aktif pemutih bekerja terutama dengan cara ...",o:["Menaikkan titik didih air","Mengoksidasi zat warna sehingga struktur penyerap warnanya berubah","Menurunkan tekanan udara","Membentuk endapan garam","Mengubah air menjadi asam kuat"],a:1,e:"Zat pengoksidasi pada pemutih mengubah struktur senyawa berwarna sehingga warna memudar."}
-];
-let current=0, answers=Array(questions.length).fill(null), seconds=3600, clock=null, student="", klass="";
-function startExam(){
- student=document.getElementById('student').value.trim();klass=document.getElementById('className').value.trim();
- if(!student||!klass){alert('Isi nama lengkap dan kelas terlebih dahulu.');return;}
- document.getElementById('start').classList.add('hidden');document.getElementById('exam').classList.remove('hidden');
- document.getElementById('studentInfo').textContent=student+' · '+klass;renderQuestion();
- clock=setInterval(()=>{seconds--;let m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');document.getElementById('timer').textContent=m+':'+s;if(seconds<=0){clearInterval(clock);finishExam();}},1000);
-}
-function renderQuestion(){
- const q=questions[current];document.getElementById('qcount').textContent='PERTANYAAN '+(current+1)+' DARI '+questions.length;
- document.getElementById('question').textContent=q.q;document.getElementById('bar').style.width=((current+1)/questions.length*100)+'%';
- document.getElementById('choices').innerHTML=q.o.map((v,i)=>`<label class="choice"><input type="radio" name="answer" value="${i}" ${answers[current]===i?'checked':''}><span><b>${String.fromCharCode(65+i)}.</b> ${v}</span></label>`).join('');
- document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>answers[current]=Number(e.target.value)));
- document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===questions.length-1?'Soal terakhir':'Berikutnya →';
-}
-function move(step){current=Math.max(0,Math.min(questions.length-1,current+step));renderQuestion();}
+  let exams = [];
+  let selectedExam = null;
+  let questions = [];
+  let answers = {};
+  let currentQuestion = 0;
+  let remainingSeconds = 0;
+  let timerInterval = null;
+  let studentName = "";
+  let submitting = false;
 
-async function finishExam(){
- if(!document.getElementById('exam').classList.contains('hidden')&&!confirm('Yakin ingin mengumpulkan jawaban?'))return;
+  const examSelect = document.getElementById("examSelect");
+  const startButton = document.getElementById("startButton");
 
- clearInterval(clock);
- let score=0;
- questions.forEach((q,i)=>{if(answers[i]===q.a)score++;});
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]);
+  }
 
- const finalScore=Math.round(score/questions.length*100);
+  function showMessage(elementId, message, isError = false) {
+    const element = document.getElementById(elementId);
+    element.className = "message" + (isError ? " error" : "");
+    element.textContent = message;
+  }
 
- try{
-  const response=await fetch('/api/submit',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    student_name:student,
-    class_name:klass,
-    subject:'Kimia',
-    score:finalScore,
-    total_questions:questions.length
-   })
+  async function loadExams() {
+    try {
+      const response = await fetch("/api/exams", {
+        cache: "no-store"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Gagal mengambil daftar ujian.");
+      }
+
+      exams = data.exams || [];
+      examSelect.innerHTML = '<option value="">-- Pilih ujian --</option>';
+
+      if (exams.length === 0) {
+        examSelect.innerHTML = '<option value="">Belum ada ujian aktif</option>';
+        showMessage("startMessage", "Saat ini belum ada ujian yang tersedia.");
+        return;
+      }
+
+      exams.forEach(exam => {
+        const option = document.createElement("option");
+        option.value = exam.id;
+        option.textContent = exam.title;
+        examSelect.appendChild(option);
+      });
+
+    } catch (error) {
+      examSelect.innerHTML = '<option value="">Gagal memuat ujian</option>';
+      showMessage("startMessage", error.message, true);
+    }
+  }
+
+  examSelect.addEventListener("change", function() {
+    selectedExam = exams.find(exam => String(exam.id) === this.value) || null;
+
+    const info = document.getElementById("examInfo");
+
+    if (!selectedExam) {
+      info.classList.add("hidden");
+      startButton.disabled = true;
+      return;
+    }
+
+    info.innerHTML = `
+      <strong>${escapeHTML(selectedExam.subject)}</strong><br>
+      Kelas: ${escapeHTML(selectedExam.class_name)}<br>
+      Durasi: ${escapeHTML(selectedExam.duration)} menit
+    `;
+
+    info.classList.remove("hidden");
+    startButton.disabled = false;
   });
 
-  const result=await response.json();
+  async function startExam() {
+    studentName = document.getElementById("studentName").value.trim();
 
-  if(!response.ok||!result.success){
-   alert('Nilai gagal disimpan ke database.');
-  }else{
-   alert('Nilai berhasil disimpan!');
+    if (!studentName) {
+      showMessage("startMessage", "Masukkan nama lengkap terlebih dahulu.", true);
+      return;
+    }
+
+    if (!selectedExam) {
+      showMessage("startMessage", "Silakan pilih ujian terlebih dahulu.", true);
+      return;
+    }
+
+    startButton.disabled = true;
+    startButton.textContent = "Memuat soal...";
+
+    try {
+      const response = await fetch(
+        "/api/public-questions?exam_id=" + encodeURIComponent(selectedExam.id),
+        { cache: "no-store" }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Gagal mengambil soal.");
+      }
+
+      questions = data.questions || [];
+
+      if (questions.length === 0) {
+        throw new Error("Ujian ini belum memiliki soal.");
+      }
+
+      answers = {};
+      currentQuestion = 0;
+      remainingSeconds = Number(selectedExam.duration) * 60;
+
+      document.getElementById("examTitle").textContent = selectedExam.title;
+      document.getElementById("examSubject").textContent = selectedExam.subject;
+      document.getElementById("studentInfo").textContent =
+        studentName + " | Kelas " + selectedExam.class_name;
+
+      document.getElementById("startSection").classList.add("hidden");
+      document.getElementById("examSection").classList.remove("hidden");
+
+      renderQuestion();
+      updateTimer();
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimer();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          finishExam();
+        }
+      }, 1000);
+
+    } catch (error) {
+      showMessage("startMessage", error.message, true);
+      startButton.disabled = false;
+      startButton.textContent = "Mulai Ujian";
+    }
   }
- }catch(error){
-  alert('Tidak dapat menghubungi server.');
- }
 
- document.getElementById('exam').classList.add('hidden');
- document.getElementById('result').classList.remove('hidden');
- document.getElementById('resultName').textContent=student+' · '+klass;
- document.getElementById('score').textContent=finalScore;
- document.getElementById('scoreText').textContent='Jawaban benar: '+score+' dari '+questions.length+' soal.';
- document.getElementById('review').innerHTML='<h2 style="margin-top:25px">Pembahasan</h2>'+questions.map((q,i)=>`<div class="review"><b>Soal ${i+1} — <span class="${answers[i]===q.a?'correct':'wrong'}">${answers[i]===q.a?'Benar':'Belum tepat'}</span></b><p>${q.e}</p><p class="muted">Kunci: ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</p></div>`).join('');
- window.scrollTo({top:0,behavior:'smooth'});
-}
- 
-document.getElementById('next').addEventListener('click',()=>move(1));
+  function renderQuestion() {
+    const question = questions[currentQuestion];
+    const options = [
+      ["A", question.option_a],
+      ["B", question.option_b],
+      ["C", question.option_c],
+      ["D", question.option_d],
+      ["E", question.option_e]
+    ];
+
+    document.getElementById("questionArea").innerHTML = `
+      <div class="question-number">
+        SOAL ${currentQuestion + 1} DARI ${questions.length}
+      </div>
+
+      <div class="question-text">${escapeHTML(question.question_text)}</div>
+
+      <div>
+        ${options.map(([letter, value]) => `
+          <label class="option">
+            <input
+              type="radio"
+              name="answer"
+              value="${letter}"
+              ${answers[question.id] === letter ? "checked" : ""}
+            >
+            <span><strong>${letter}.</strong> ${escapeHTML(value)}</span>
+          </label>
+        `).join("")}
+      </div>
+    `;
+
+    document.querySelectorAll('input[name="answer"]').forEach(input => {
+      input.addEventListener("change", function() {
+        answers[question.id] = this.value;
+      });
+    });
+
+    document.getElementById("prevButton").disabled = currentQuestion === 0;
+
+    document.getElementById("nextButton").disabled =
+      currentQuestion === questions.length - 1;
+
+    document.getElementById("progressBar").style.width =
+      ((currentQuestion + 1) / questions.length * 100) + "%";
+  }
+
+  function moveQuestion(step) {
+    const next = currentQuestion + step;
+
+    if (next < 0 || next >= questions.length) return;
+
+    currentQuestion = next;
+    renderQuestion();
+  }
+
+  function updateTimer() {
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+
+    document.getElementById("timer").textContent =
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+  }
+
+  function confirmFinish() {
+    const answered = Object.keys(answers).length;
+    const unanswered = questions.length - answered;
+
+    const message = unanswered > 0
+      ? `Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`
+      : "Apakah kamu yakin ingin menyelesaikan ujian?";
+
+    if (confirm(message)) {
+      finishExam();
+    }
+  }
+
+  async function finishExam() {
+    if (submitting) return;
+    submitting = true;
+
+    clearInterval(timerInterval);
+
+    document.getElementById("finishButton").disabled = true;
+    document.getElementById("prevButton").disabled = true;
+    document.getElementById("nextButton").disabled = true;
+
+    showMessage("examMessage", "Sedang mengirim jawaban dan menghitung nilai...");
+
+    try {
+      const response = await fetch("/api/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          student_name: studentName,
+          class_name: selectedExam.class_name,
+          exam_id: selectedExam.id,
+          answers: answers
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Gagal mengirim jawaban.");
+      }
+
+      document.getElementById("examSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+
+      document.getElementById("finalScore").textContent = data.score;
+
+      document.getElementById("resultInfo").innerHTML = `
+        Nama: ${escapeHTML(studentName)}<br>
+        Ujian: ${escapeHTML(selectedExam.title)}<br>
+        Mata pelajaran: ${escapeHTML(selectedExam.subject)}<br>
+        Jawaban benar: ${data.correct} dari ${data.total_questions}
+      `;
+
+    } catch (error) {
+      submitting = false;
+      document.getElementById("finishButton").disabled = false;
+      showMessage("examMessage", error.message, true);
+    }
+  }
+
+  loadExams();
 </script>
+
 </body>
 </html>
