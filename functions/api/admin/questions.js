@@ -52,6 +52,7 @@ export async function onRequestPost({ request, env }) {
 
     const examId = Number(data.exam_id);
     const question = String(data.question_text || '').trim();
+
     const options = [
       data.option_a,
       data.option_b,
@@ -61,6 +62,7 @@ export async function onRequestPost({ request, env }) {
     ].map(value => String(value || '').trim());
 
     const answer = String(data.correct_answer || '').toUpperCase();
+    const explanation = String(data.explanation || '').trim();
 
     if (
       !Number.isInteger(examId) || examId < 1 ||
@@ -89,13 +91,14 @@ export async function onRequestPost({ request, env }) {
       INSERT INTO questions (
         exam_id, question_text,
         option_a, option_b, option_c, option_d, option_e,
-        correct_answer
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        correct_answer, explanation
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       examId,
       question,
       ...options,
-      answer
+      answer,
+      explanation
     ).run();
 
     return Response.json({
@@ -103,6 +106,7 @@ export async function onRequestPost({ request, env }) {
       message: 'Soal berhasil disimpan.',
       id: result.meta.last_row_id
     });
+
   } catch (error) {
     return Response.json(
       { success: false, message: 'Gagal menyimpan soal.' },
