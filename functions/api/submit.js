@@ -52,6 +52,18 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Mencatat waktu mulai pengerjaan
+    const now = new Date();
+    let startedAt = new Date(data.started_at);
+
+    if (
+      !data.started_at ||
+      !Number.isFinite(startedAt.getTime()) ||
+      startedAt > now
+    ) {
+      startedAt = now;
+    }
+
     const { results: questions } = await env.DB.prepare(`
       SELECT
         id,
@@ -94,9 +106,7 @@ export async function onRequestPost({ request, env }) {
         ["A", "B", "C", "D", "E"].includes(selectedAnswer) &&
         selectedAnswer === correctAnswer;
 
-      if (isCorrect) {
-        correct++;
-      }
+      if (isCorrect) correct++;
 
       const options = {
         A: question.option_a,
@@ -124,23 +134,24 @@ export async function onRequestPost({ request, env }) {
     );
 
     await env.DB.prepare(`
-      INSERT INTO results
-      (
+      INSERT INTO results (
         student_name,
         class_name,
         subject,
         score,
         total_questions,
-        exam_id
+        exam_id,
+        started_at
       )
-      VALUES (?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `).bind(
       studentName,
       className,
       exam.subject,
       score,
       totalQuestions,
-      examId
+      examId,
+      startedAt.toISOString()
     ).run();
 
     return Response.json({
