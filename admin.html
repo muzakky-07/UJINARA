@@ -231,6 +231,12 @@
       </form>
 
       <p id="questionMessage"></p>
+      <div style="margin-top:18px;padding:16px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff">
+        <h3 style="margin-top:0">Import Soal Massal Biologi</h3>
+        <p class="muted">Masukkan seluruh 25 soal Biologi dari kisi-kisi sekaligus. Soal yang sudah ada dengan teks pertanyaan yang sama akan dilewati otomatis.</p>
+        <button type="button" id="bulkImportBiologyButton">Impor 25 Soal Biologi Sekaligus</button>
+        <p id="bulkImportMessage" aria-live="polite"></p>
+      </div>
       <hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0">
       <h3>Daftar Soal</h3>
       <div id="questionList" class="muted">Pilih ujian untuk melihat soalnya.</div>
@@ -566,6 +572,90 @@
   document.getElementById('questionExamId').addEventListener(
     'change', loadQuestions
   );
+
+  const biologyQuestions = [
+    {question_text:'Enzim berperan sebagai biokatalis dalam reaksi metabolisme. Peran utama enzim dalam mempercepat reaksi kimia adalah ....',option_a:'Meningkatkan energi aktivasi reaksi',option_b:'Menurunkan energi aktivasi reaksi',option_c:'Mengubah hasil akhir reaksi',option_d:'Meningkatkan suhu lingkungan reaksi',option_e:'Mengubah seluruh substrat menjadi energi panas',correct_answer:'B'},
+    {question_text:'Dalam proses respirasi sel, terbentuk hidrogen peroksida (H₂O₂) yang bersifat racun bagi sel. Enzim yang berfungsi menguraikan senyawa tersebut menjadi air dan oksigen adalah ....',option_a:'Amilase',option_b:'Lipase',option_c:'Katalase',option_d:'Pepsin',option_e:'Ptialin',correct_answer:'C'},
+    {question_text:'Seorang siswa melakukan percobaan menggunakan larutan amilum dan enzim ptialin pada suhu yang berbeda. Aktivitas enzim paling tinggi terjadi pada suhu sekitar 37°C. Ketika suhu dinaikkan hingga 80°C, aktivitas enzim menurun drastis. Kesimpulan yang tepat adalah ....',option_a:'Suhu tinggi selalu meningkatkan aktivitas enzim',option_b:'Enzim ptialin bekerja optimal pada suhu 80°C',option_c:'Suhu memengaruhi aktivitas enzim dan suhu terlalu tinggi dapat menyebabkan denaturasi',option_d:'Enzim tidak dipengaruhi oleh perubahan suhu',option_e:'Suhu rendah menyebabkan enzim kehilangan seluruh substratnya',correct_answer:'C'},
+    {question_text:'Pada percobaan fermentasi alkohol, larutan gula dan ragi menghasilkan gas yang dialirkan ke dalam air kapur. Setelah beberapa saat, air kapur berubah menjadi keruh karena terbentuk endapan putih. Endapan tersebut terbentuk akibat reaksi antara ....',option_a:'Oksigen dan air',option_b:'Karbon dioksida dan kalsium hidroksida',option_c:'Nitrogen dan kalsium karbonat',option_d:'Etanol dan oksigen',option_e:'Glukosa dan air',correct_answer:'B'},
+    {question_text:'Perhatikan deskripsi bagian kloroplas berikut. Bagian X adalah tumpukan kantong tilakoid yang disebut grana, sedangkan bagian Y adalah cairan yang mengisi ruang di dalam kloroplas. Proses fotosintesis yang berlangsung pada bagian X dan Y secara berurutan adalah ....',option_a:'Siklus Calvin dan glikolisis',option_b:'Reaksi terang dan siklus Calvin',option_c:'Respirasi aerob dan reaksi terang',option_d:'Fermentasi dan siklus Calvin',option_e:'Siklus Krebs dan reaksi terang',correct_answer:'B'},
+    {question_text:'Fotosintesis berlangsung melalui dua tahap utama, yaitu reaksi terang dan reaksi gelap. Pernyataan yang benar mengenai hasil kedua tahap tersebut adalah ....',option_a:'Reaksi terang menghasilkan ATP, NADPH, dan O₂',option_b:'Reaksi terang menghasilkan glukosa secara langsung',option_c:'Reaksi gelap menghasilkan oksigen dari pemecahan air',option_d:'Reaksi gelap tidak membutuhkan energi',option_e:'Reaksi terang berlangsung di stroma kloroplas',correct_answer:'A'},
+    {question_text:'Urutan tahapan respirasi aerob yang benar hingga menghasilkan karbon dioksida, air, dan ATP adalah ....',option_a:'Siklus Krebs – glikolisis – transpor elektron – dekarboksilasi oksidatif',option_b:'Glikolisis – dekarboksilasi oksidatif – siklus Krebs – transpor elektron',option_c:'Transpor elektron – glikolisis – siklus Krebs – fermentasi',option_d:'Glikolisis – fermentasi – siklus Krebs – transpor elektron',option_e:'Dekarboksilasi oksidatif – fermentasi – glikolisis – siklus Krebs',correct_answer:'B'},
+    {question_text:'Sebelum memasuki siklus Krebs, asam piruvat hasil glikolisis mengalami proses dekarboksilasi oksidatif. Senyawa yang dihasilkan dan kemudian memasuki siklus Krebs adalah ....',option_a:'Asam laktat',option_b:'Glukosa',option_c:'Asetil-KoA',option_d:'Asam amino',option_e:'Etanol',correct_answer:'C'},
+    {question_text:'Dalam sebuah percobaan, larutan glukosa dicampur dengan ragi dan disimpan dalam kondisi anaerob. Setelah beberapa waktu, terbentuk gas dan tercium aroma khas alkohol. Peristiwa tersebut membuktikan bahwa ....',option_a:'Ragi melakukan fotosintesis',option_b:'Glukosa mengalami fermentasi alkohol',option_c:'Glukosa mengalami respirasi aerob sempurna',option_d:'Ragi mengubah alkohol menjadi oksigen',option_e:'Fermentasi hanya menghasilkan air',correct_answer:'B'},
+    {question_text:'Sebuah molekul DNA memiliki salah satu untai dengan urutan basa A–T–G–C. Jika A berpasangan dengan T melalui dua ikatan hidrogen, sedangkan G berpasangan dengan C melalui tiga ikatan hidrogen, jumlah ikatan hidrogen pada pasangan basa tersebut adalah ....',option_a:'7',option_b:'8',option_c:'9',option_d:'10',option_e:'12',correct_answer:'D'},
+    {question_text:'Diketahui salah satu untai DNA cetakan memiliki urutan basa 3′–TAC GGA–5′. Urutan basa mRNA yang terbentuk melalui proses transkripsi adalah ....',option_a:'5′–AUG CCU–3′',option_b:'5′–TAC GGA–3′',option_c:'5′–ATG CCT–3′',option_d:'5′–UAC GGA–3′',option_e:'5′–AUG GGA–3′',correct_answer:'A'},
+    {question_text:'Seorang individu memiliki genotipe AaBbCc. Jika ketiga gen tersebut bersegregasi secara bebas, jumlah macam gamet yang dapat dihasilkan individu tersebut adalah ....',option_a:'2 macam',option_b:'4 macam',option_c:'6 macam',option_d:'8 macam',option_e:'16 macam',correct_answer:'D'},
+    {question_text:'Tanaman berbiji bulat kuning heterozigot ganda (BbKk) disilangkan dengan sesamanya (BbKk). Jika bulat (B) dominan terhadap keriput (b) dan kuning (K) dominan terhadap hijau (k), peluang keturunan F₂ yang memiliki fenotipe bulat hijau adalah ....',option_a:'1/16',option_b:'2/16',option_c:'3/16',option_d:'4/16',option_e:'9/16',correct_answer:'C'},
+    {question_text:'Seekor tanaman dengan genotipe heterozigot Aa disilangkan dengan tanaman homozigot resesif aa. Perbandingan genotipe keturunan yang dihasilkan adalah ....',option_a:'100% AA',option_b:'100% Aa',option_c:'1 AA : 1 aa',option_d:'1 Aa : 1 aa',option_e:'3 Aa : 1 aa',correct_answer:'D'},
+    {question_text:'Pada ayam, bentuk pial dikendalikan oleh dua gen R dan P. Kombinasi R_P_ menghasilkan pial walnut, R_pp menghasilkan pial mawar, rrP_ menghasilkan pial biji, sedangkan rrpp menghasilkan pial tunggal. Ayam berpial walnut heterozigot ganda disilangkan dengan ayam berpial tunggal. Genotipe kedua induk tersebut adalah ....',option_a:'RRPP × rrpp',option_b:'RrPp × rrpp',option_c:'Rrpp × rrPP',option_d:'RRpp × rrPP',option_e:'rrPp × RrPp',correct_answer:'B'},
+    {question_text:'Pada bunga Lathyrus odoratus, warna ungu muncul jika terdapat dua gen dominan komplementer, yaitu C dan P. Jika salah satu gen tidak memiliki alel dominan, bunga akan berwarna putih. Persilangan CcPp × CcPp akan menghasilkan perbandingan fenotipe ....',option_a:'9 ungu : 7 putih',option_b:'9 putih : 7 ungu',option_c:'12 ungu : 4 putih',option_d:'15 ungu : 1 putih',option_e:'3 ungu : 1 putih',correct_answer:'A'},
+    {question_text:'Dalam suatu percobaan persilangan lalat buah diperoleh 1.000 keturunan. Sebanyak 200 keturunan menunjukkan kombinasi sifat rekombinan akibat pindah silang. Nilai pindah silang pada percobaan tersebut adalah ....',option_a:'10%',option_b:'15%',option_c:'20%',option_d:'25%',option_e:'40%',correct_answer:'C'},
+    {question_text:'Seorang ayah bergolongan darah A dan ibu bergolongan darah B memiliki anak dengan golongan darah O. Berdasarkan sistem golongan darah ABO, kemungkinan genotipe kedua orang tua tersebut adalah ....',option_a:'IᴬIᴬ × IᴮIᴮ',option_b:'IᴬIᴬ × Iᴮi',option_c:'Iᴬi × Iᴮi',option_d:'IᴬIᴮ × ii',option_e:'IᴬIᴮ × IᴬIᴮ',correct_answer:'C'},
+    {question_text:'Seorang bayi mengalami kelainan genetik akibat memiliki tiga salinan kromosom nomor 21. Peristiwa tersebut merupakan contoh mutasi kromosom berupa ....',option_a:'Delesi',option_b:'Duplikasi',option_c:'Inversi',option_d:'Translokasi',option_e:'Trisomi',correct_answer:'E'},
+    {question_text:'Louis Pasteur melakukan percobaan menggunakan labu berleher angsa yang berisi kaldu. Kaldu tetap jernih selama debu dan mikroorganisme tertahan pada bagian leher labu. Ketika leher labu dipatahkan, kaldu menjadi keruh. Kesimpulan percobaan tersebut adalah ....',option_a:'Makhluk hidup dapat muncul secara spontan dari benda mati',option_b:'Mikroorganisme berasal dari mikroorganisme sebelumnya',option_c:'Udara tidak diperlukan oleh mikroorganisme',option_d:'Kaldu merupakan sumber utama kehidupan',option_e:'Semua mikroorganisme berasal dari air',correct_answer:'B'},
+    {question_text:'Semangka tanpa biji umumnya dihasilkan melalui persilangan semangka tetraploid (4n) dengan semangka diploid (2n) sehingga menghasilkan keturunan triploid (3n). Zat yang dapat digunakan untuk menginduksi penggandaan kromosom adalah ....',option_a:'Auksin',option_b:'Giberelin',option_c:'Sitokinin',option_d:'Kolkisin',option_e:'Etilen',correct_answer:'D'},
+    {question_text:'Dalam suatu populasi, diketahui 9% individu memiliki sifat albino. Jika sifat albino dikendalikan oleh alel resesif dan populasi berada dalam keseimbangan Hardy-Weinberg, frekuensi alel resesif (q) adalah ....',option_a:'0,1',option_b:'0,2',option_c:'0,3',option_d:'0,4',option_e:'0,9',correct_answer:'C'},
+    {question_text:'Pernyataan “Omne vivum ex ovo” merupakan salah satu prinsip dalam teori biogenesis. Pernyataan tersebut memiliki arti ....',option_a:'Makhluk hidup berasal dari benda mati',option_b:'Makhluk hidup berasal dari makhluk hidup sebelumnya',option_c:'Makhluk hidup berasal dari telur',option_d:'Kehidupan berasal dari udara',option_e:'Kehidupan terbentuk secara spontan',correct_answer:'C'},
+    {question_text:'Teori evolusi kimia menyatakan bahwa kehidupan pertama di bumi terbentuk melalui proses evolusi senyawa kimia sederhana menjadi senyawa organik yang lebih kompleks. Ilmuwan yang dikenal mengemukakan teori ini adalah ....',option_a:'Louis Pasteur',option_b:'Francesco Redi',option_c:'Alexander Oparin',option_d:'Gregor Mendel',option_e:'Charles Darwin',correct_answer:'C'},
+    {question_text:'Sayap burung dan sayap serangga sama-sama digunakan untuk terbang, tetapi memiliki struktur dasar dan asal perkembangan yang berbeda. Hubungan kedua organ tersebut termasuk organ ....',option_a:'Homolog, karena memiliki fungsi sama',option_b:'Analog, karena memiliki fungsi sama tetapi struktur dasar berbeda',option_c:'Homolog, karena memiliki struktur dasar sama',option_d:'Vestigial, karena tidak memiliki fungsi',option_e:'Rudimenter, karena mengalami penyusutan',correct_answer:'B'}
+  ];
+
+  document.getElementById('bulkImportBiologyButton').addEventListener('click', async function() {
+    const examId = document.getElementById('questionExamId').value;
+    const status = document.getElementById('bulkImportMessage');
+    const button = this;
+    if (!examId) {
+      status.textContent = 'Pilih ujian Biologi terlebih dahulu.';
+      return;
+    }
+    const selected = document.getElementById('questionExamId').selectedOptions[0];
+    if (!/biologi/i.test(selected.textContent)) {
+      status.textContent = 'Ujian yang dipilih bukan Biologi. Pilih ujian Biologi terlebih dahulu.';
+      return;
+    }
+    if (!confirm('Impor 25 soal Biologi ke ujian ini? Soal yang sudah ada dengan pertanyaan sama akan dilewati.')) return;
+    button.disabled = true;
+    let added = 0;
+    let skipped = 0;
+    let failed = 0;
+    try {
+      const existingResponse = await apiRequest('/api/admin/questions?exam_id=' + encodeURIComponent(examId));
+      if (!existingResponse.response.ok || !existingResponse.data.success) {
+        throw new Error(existingResponse.data.message || 'Gagal memeriksa soal yang sudah ada.');
+      }
+      const existingTexts = new Set((existingResponse.data.questions || []).map(q => String(q.question_text || '').trim()));
+      for (let i = 0; i < biologyQuestions.length; i++) {
+        const q = biologyQuestions[i];
+        if (existingTexts.has(q.question_text)) {
+          skipped++;
+          continue;
+        }
+        status.textContent = 'Menyimpan soal ' + (i + 1) + ' dari 25...';
+        try {
+          const result = await apiRequest('/api/admin/questions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ exam_id: Number(examId), ...q })
+          });
+          if (result.response.ok && result.data.success) {
+            added++;
+            existingTexts.add(q.question_text);
+          } else {
+            failed++;
+          }
+        } catch (error) {
+          failed++;
+        }
+      }
+      await loadQuestions();
+      status.textContent = 'Selesai. Berhasil ditambahkan: ' + added + ', dilewati karena sudah ada: ' + skipped + ', gagal: ' + failed + '.';
+    } catch (error) {
+      status.textContent = 'Import terhenti: ' + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   document.getElementById('questionForm').addEventListener(
     'submit',
