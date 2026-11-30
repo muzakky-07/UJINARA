@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -143,6 +144,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .leaderboard-empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}
 .message{padding:13px;border-radius:9px;background:var(--border);color:var(--text);margin-top:15px;line-height:1.5}
 .error{background:var(--wrong-bg);color:var(--wrong-text)}
+
+/* DASHBOARD PESERTA */
+.dashboard-intro{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:17px;margin-bottom:20px}
+.dashboard-intro strong{font-size:17px;color:var(--accent-light)}
+.dashboard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.dashboard-stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 12px;text-align:center;min-width:0}
+.dashboard-stat-icon{font-size:23px;margin-bottom:9px}
+.dashboard-stat-value{font-size:27px;font-weight:bold;color:var(--accent-light);overflow-wrap:anywhere}
+.dashboard-stat-label{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.4}
+.dashboard-history-title{margin:28px 0 12px;font-size:17px}
+.history-item{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:16px;margin-top:10px}
+.history-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.history-exam{font-weight:bold;font-size:14px;line-height:1.5}
+.history-score{font-size:20px;font-weight:bold;color:var(--accent-light);white-space:nowrap}
+.history-meta{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.history-empty{text-align:center;padding:28px 15px;background:var(--panel);border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.7}
+.dashboard-loading{text-align:center;padding:25px;color:var(--muted)}
+.dashboard-name{font-size:19px;font-weight:bold;margin:5px 0;color:var(--text)}
 footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 @media(max-width:600px){
  header{padding:15px}
@@ -168,6 +187,13 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
  .action-button{min-height:90px}
  .theme-toggle{padding:9px 10px;font-size:12px}
  .theme-menu{top:68px;right:12px}
+ .dashboard-stats{gap:7px}
+ .dashboard-stat{padding:14px 5px}
+ .dashboard-stat-value{font-size:22px}
+ .dashboard-stat-label{font-size:10px}
+ .history-top{gap:7px}
+ .history-exam{font-size:13px}
+ .history-score{font-size:18px}
 }
 @media(max-width:360px){
  .header-inner{align-items:flex-start}
@@ -219,7 +245,24 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 <select id="examSelect"><option value="">Memuat daftar ujian...</option></select>
 <div id="examInfo" class="exam-info hidden"></div>
 <button id="startButton" class="primary" onclick="startExam()" disabled>Mulai Ujian</button>
+<button type="button" class="secondary primary" onclick="openStudentDashboard()">📊 Dashboard Saya</button>
 <div id="startMessage"></div>
+</section>
+
+<section id="dashboardSection" class="card hidden">
+<button class="secondary back-button" onclick="showPage('startSection')">← Kembali ke Halaman Awal</button>
+<div class="page-heading">
+ <h1>📊 Dashboard Peserta</h1>
+ <p>Ringkasan perjalanan dan hasil ujianmu di UJINARA.</p>
+</div>
+<div class="dashboard-intro">
+ <div class="muted">Selamat datang kembali,</div>
+ <div class="dashboard-name" id="dashboardStudentName">Peserta</div>
+ <div class="muted">Berikut adalah ringkasan aktivitas ujianmu.</div>
+</div>
+<div id="dashboardContent">
+ <div class="dashboard-loading">Memuat dashboard...</div>
+</div>
 </section>
 
 <section id="examSection" class="card hidden">
@@ -331,7 +374,7 @@ element.className="message"+(isError?" error":"");
 element.textContent=message;
 }
 function showPage(pageId){
-["startSection","examSection","resultSection","reviewSection","leaderboardSection"].forEach(id=>{
+["startSection","dashboardSection","examSection","resultSection","reviewSection","leaderboardSection"].forEach(id=>{
 document.getElementById(id).classList.toggle("hidden",id!==pageId);
 });
 window.scrollTo({top:0,behavior:"smooth"});
@@ -339,6 +382,78 @@ window.scrollTo({top:0,behavior:"smooth"});
 function backToResult(){showPage("resultSection")}
 function openReviewPage(){renderReview(lastReviewData);showPage("reviewSection")}
 async function openLeaderboardPage(){showPage("leaderboardSection");await loadLeaderboard(selectedExam.id,currentResultId)}
+
+/* DASHBOARD PESERTA */
+async function openStudentDashboard(){
+const name=document.getElementById("studentName").value.trim();
+if(!name){
+showMessage("startMessage","Masukkan nama lengkap terlebih dahulu untuk membuka dashboard.",true);
+document.getElementById("studentName").focus();
+return;
+}
+studentName=name;
+document.getElementById("dashboardStudentName").textContent=name;
+document.getElementById("dashboardContent").innerHTML='<div class="dashboard-loading">Memuat dashboard...</div>';
+showPage("dashboardSection");
+
+try{
+const response=await fetch("/api/student-dashboard?name="+encodeURIComponent(name),{cache:"no-store"});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.message||"Gagal memuat dashboard.");
+
+const stats=data.statistics||{};
+const history=Array.isArray(data.history)?data.history:[];
+
+document.getElementById("dashboardContent").innerHTML=`
+<div class="dashboard-stats">
+ <div class="dashboard-stat">
+  <div class="dashboard-stat-icon">📝</div>
+  <div class="dashboard-stat-value">${Number(stats.total_attempts)||0}</div>
+  <div class="dashboard-stat-label">Total Ujian</div>
+ </div>
+ <div class="dashboard-stat">
+  <div class="dashboard-stat-icon">📈</div>
+  <div class="dashboard-stat-value">${Number(stats.average_score)||0}</div>
+  <div class="dashboard-stat-label">Rata-rata Nilai</div>
+ </div>
+ <div class="dashboard-stat">
+  <div class="dashboard-stat-icon">🏆</div>
+  <div class="dashboard-stat-value">${Number(stats.highest_score)||0}</div>
+  <div class="dashboard-stat-label">Nilai Tertinggi</div>
+ </div>
+</div>
+<h2 class="dashboard-history-title">📚 Riwayat Ujian</h2>
+<div id="dashboardHistory"></div>
+`;
+
+const historyArea=document.getElementById("dashboardHistory");
+if(history.length===0){
+historyArea.innerHTML='<div class="history-empty">Belum ada riwayat ujian untuk nama ini.<br>Yuk, mulai kerjakan ujian pertamamu di UJINARA!</div>';
+return;
+}
+
+historyArea.innerHTML=history.map(item=>{
+const examTitle=item.exam_title||item.subject||"Ujian";
+const date=item.created_at?new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Tanggal tidak tersedia";
+return `
+<div class="history-item">
+ <div class="history-top">
+  <div class="history-exam">${escapeHTML(examTitle)}</div>
+  <div class="history-score">${escapeHTML(item.score)}<span class="muted"> / 100</span></div>
+ </div>
+ <div class="history-meta">
+  Mata pelajaran: ${escapeHTML(item.subject||"-")}<br>
+  Kelas: ${escapeHTML(item.class_name||"-")}<br>
+  Jumlah soal: ${escapeHTML(item.total_questions??"-")}<br>
+  Tanggal: ${escapeHTML(date)}
+ </div>
+</div>`;
+}).join("");
+
+}catch(error){
+document.getElementById("dashboardContent").innerHTML=`<div class="message error">${escapeHTML(error.message)}</div>`;
+}
+}
 
 async function loadExams(){
 try{
