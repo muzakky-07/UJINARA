@@ -3,8 +3,8 @@ export async function onRequestPost({ request, env }) {
   try {
     const data = await request.json();
 
-    const studentName = String(data.student_name || '').trim();
-    const className = String(data.class_name || '').trim();
+    const studentName = String(data.student_name || "").trim();
+    const className = String(data.class_name || "").trim();
     const examId = Number(data.exam_id);
     const answers = data.answers;
 
@@ -14,37 +14,55 @@ export async function onRequestPost({ request, env }) {
       !Number.isInteger(examId) ||
       examId < 1 ||
       !answers ||
-      typeof answers !== 'object' ||
+      typeof answers !== "object" ||
       Array.isArray(answers)
     ) {
       return Response.json(
-        { success: false, message: 'Data peserta atau jawaban tidak lengkap.' },
+        {
+          success: false,
+          message: "Data peserta atau jawaban tidak lengkap."
+        },
         { status: 400 }
       );
     }
 
     const exam = await env.DB.prepare(`
-      SELECT id, subject, class_name
+      SELECT id, title, subject, class_name
       FROM exams
       WHERE id = ? AND is_active = 1
     `).bind(examId).first();
 
     if (!exam) {
       return Response.json(
-        { success: false, message: 'Ujian tidak tersedia.' },
+        {
+          success: false,
+          message: "Ujian tidak tersedia."
+        },
         { status: 404 }
       );
     }
 
     if (className !== exam.class_name) {
       return Response.json(
-        { success: false, message: 'Kelas peserta tidak sesuai.' },
+        {
+          success: false,
+          message: "Kelas peserta tidak sesuai."
+        },
         { status: 400 }
       );
     }
 
     const { results: questions } = await env.DB.prepare(`
-      SELECT id, correct_answer
+      SELECT
+        id,
+        question_text,
+        option_a,
+        option_b,
+        option_c,
+        option_d,
+        option_e,
+        correct_answer,
+        explanation
       FROM questions
       WHERE exam_id = ?
       ORDER BY id ASC
@@ -52,30 +70,69 @@ export async function onRequestPost({ request, env }) {
 
     if (questions.length === 0) {
       return Response.json(
-        { success: false, message: 'Soal ujian belum tersedia.' },
+        {
+          success: false,
+          message: "Soal ujian belum tersedia."
+        },
         { status: 400 }
       );
     }
 
     let correct = 0;
+    const review = [];
 
     for (const question of questions) {
-      const answer = String(answers[question.id] || '').toUpperCase();
+      const correctAnswer = String(
+        question.correct_answer || ""
+      ).toUpperCase();
 
-      if (
-        ['A', 'B', 'C', 'D', 'E'].includes(answer) &&
-        answer === question.correct_answer.toUpperCase()
-      ) {
+      const selectedAnswer = String(
+        answers[question.id] || ""
+      ).toUpperCase();
+
+      const isCorrect =
+        ["A", "B", "C", "D", "E"].includes(selectedAnswer) &&
+        selectedAnswer === correctAnswer;
+
+      if (isCorrect) {
         correct++;
       }
+
+      const options = {
+        A: question.option_a,
+        B: question.option_b,
+        C: question.option_c,
+        D: question.option_d,
+        E: question.option_e
+      };
+
+      review.push({
+        question_text: question.question_text,
+        options,
+        selected_answer: selectedAnswer,
+        selected_text: options[selectedAnswer] || "",
+        correct_answer: correctAnswer,
+        correct_text: options[correctAnswer] || "",
+        is_correct: isCorrect,
+        explanation: question.explanation || ""
+      });
     }
 
     const totalQuestions = questions.length;
-    const score = Math.round((correct / totalQuestions) * 100);
+    const score = Math.round(
+      (correct / totalQuestions) * 100
+    );
 
     await env.DB.prepare(`
       INSERT INTO results
-      (student_name, class_name, subject, score, total_questions, exam_id)
+      (
+        student_name,
+        class_name,
+        subject,
+        score,
+        total_questions,
+        exam_id
+      )
       VALUES (?, ?, ?, ?, ?, ?)
     `).bind(
       studentName,
@@ -88,15 +145,19 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json({
       success: true,
-      message: 'Hasil ujian berhasil disimpan.',
+      message: "Hasil ujian berhasil disimpan.",
       score,
       correct,
-      total_questions: totalQuestions
+      total_questions: totalQuestions,
+      review
     });
 
   } catch (error) {
     return Response.json(
-      { success: false, message: 'Gagal menyimpan hasil ujian.' },
+      {
+        success: false,
+        message: "Gagal menyimpan hasil ujian."
+      },
       { status: 500 }
     );
   }
