@@ -39,10 +39,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .option input{width:auto;margin-top:3px;accent-color:#3b82f6}
 .navigation{display:flex;justify-content:space-between;gap:10px;margin-top:25px}
 .navigation button{flex:1}
-.result-score{font-size:48px;font-weight:bold;color:#60a5fa;text-align:center;margin:25px 0}
-.message{padding:13px;border-radius:9px;background:#26364e;color:#dbeafe;margin-top:15px;line-height:1.5}
-.error{background:#451a1a;color:#fecaca}
-.review-title{margin:30px 0 15px;padding-top:22px;border-top:1px solid #40516b}
+.result-score{font-size:54px;font-weight:bold;color:#60a5fa;text-align:center;margin:20px 0 5px}
+.result-label{text-align:center;color:#94a3b8;font-size:12px;letter-spacing:1.5px}
+.result-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
+.summary-box{border-radius:12px;padding:20px;text-align:center}
+.summary-box.correct{background:#123324;border:1px solid #166534}
+.summary-box.wrong{background:#451a1a;border:1px solid #991b1b}
+.summary-number{font-size:30px;font-weight:bold;margin-bottom:5px}
+.summary-box.correct .summary-number{color:#86efac}
+.summary-box.wrong .summary-number{color:#fca5a5}
+.summary-label{font-size:13px;color:#cbd5e1}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
+.action-button{min-height:105px;padding:17px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.action-button .action-icon{font-size:24px}
+.action-button .action-title{font-size:15px}
+.action-button .action-description{font-size:11px;font-weight:normal;line-height:1.5;color:#dbeafe}
+.action-button.leaderboard-button{background:#a87918}
+.action-button.leaderboard-button .action-description{color:#fff3c4}
+.page-heading{text-align:center;margin-bottom:22px}
+.page-heading p{font-size:13px;margin:7px 0 0;color:#94a3b8}
+.back-button{width:100%;margin-bottom:20px}
 .review-item{background:#0d192b;border:1px solid #293b56;border-radius:12px;padding:18px;margin-top:15px}
 .review-question{font-size:16px;line-height:1.7;color:white;white-space:pre-wrap;margin:12px 0}
 .review-option{padding:10px;border-radius:8px;margin-top:7px;line-height:1.5;background:#17263c;color:#cbd5e1}
@@ -51,16 +67,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .review-status{font-weight:bold;font-size:14px}
 
 /* PAPAN PERINGKAT */
-.leaderboard-section{margin-top:35px;padding-top:25px;border-top:1px solid #40516b}
-.leaderboard-heading{text-align:center;margin-bottom:22px}
-.leaderboard-heading h2{font-size:23px;margin-bottom:8px}
-.leaderboard-heading p{font-size:13px;margin:0;color:#94a3b8}
 .leaderboard-total{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:20px}
 .podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:end;margin-bottom:25px}
 .podium-card{background:#0d192b;border:1px solid #40516b;border-radius:13px;padding:18px 9px;text-align:center;min-width:0}
 .podium-card.first{border:1px solid #d6a83e;background:linear-gradient(160deg,#473817,#17263c);padding-top:25px;padding-bottom:25px}
 .podium-card.second{border-color:#94a3b8}
 .podium-card.third{border-color:#a66b42}
+.podium-card.is-you{outline:2px solid #3b82f6}
 .podium-medal{font-size:35px;margin-bottom:8px}
 .podium-rank{font-size:12px;color:#cbd5e1;margin-bottom:8px}
 .podium-title{font-size:12px;font-weight:bold;line-height:1.4;margin-bottom:9px;color:#f8fafc}
@@ -83,6 +96,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .leaderboard-points{font-weight:bold;color:#60a5fa;font-size:17px;white-space:nowrap;text-align:right}
 .leaderboard-points small{font-size:10px;color:#94a3b8;font-weight:normal}
 .leaderboard-empty{text-align:center;padding:18px;color:#94a3b8;font-size:13px}
+.message{padding:13px;border-radius:9px;background:#26364e;color:#dbeafe;margin-top:15px;line-height:1.5}
+.error{background:#451a1a;color:#fecaca}
 footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 
 @media(max-width:500px){
@@ -98,6 +113,8 @@ h1{font-size:22px}
 .podium-name{font-size:12px}
 .podium-score{font-size:19px}
 .leaderboard-row{gap:8px;padding:11px}
+.result-actions{grid-template-columns:1fr}
+.action-button{min-height:90px}
 }
 </style>
 </head>
@@ -111,6 +128,8 @@ h1{font-size:22px}
 </header>
 
 <main>
+
+<!-- HALAMAN AWAL -->
 <section id="startSection" class="card">
 <h1>Selamat Datang</h1>
 <p>Silakan isi identitas dan pilih ujian yang akan kamu kerjakan.</p>
@@ -128,6 +147,7 @@ h1{font-size:22px}
 <div id="startMessage"></div>
 </section>
 
+<!-- HALAMAN PENGERJAAN UJIAN -->
 <section id="examSection" class="card hidden">
 <div class="exam-top">
 <div>
@@ -153,26 +173,77 @@ h1{font-size:22px}
 <div id="examMessage"></div>
 </section>
 
+<!-- HALAMAN HASIL UTAMA -->
 <section id="resultSection" class="card hidden">
-<h1 style="text-align:center">Ujian Selesai</h1>
-<p style="text-align:center">Berikut hasil ujian kamu.</p>
+<div class="page-heading">
+<h1>Ujian Selesai!</h1>
+<p>Terima kasih telah menyelesaikan ujian.</p>
+</div>
 
 <div class="result-score" id="finalScore">0</div>
+<div class="result-label">NILAI AKHIR</div>
+
+<div class="result-summary">
+<div class="summary-box correct">
+<div class="summary-number" id="correctCount">0</div>
+<div class="summary-label">Jawaban Benar</div>
+</div>
+<div class="summary-box wrong">
+<div class="summary-number" id="wrongCount">0</div>
+<div class="summary-label">Jawaban Salah</div>
+</div>
+</div>
+
 <div class="exam-info" id="resultInfo"></div>
 
-<h2 class="review-title">Hasil Jawaban</h2>
+<div class="page-heading" style="margin-top:30px;margin-bottom:15px">
+<h2>Mau melihat apa selanjutnya?</h2>
+<p>Pilih halaman yang ingin kamu kunjungi.</p>
+</div>
+
+<div class="result-actions">
+<button class="action-button" onclick="openReviewPage()">
+<span class="action-icon">📝</span>
+<span class="action-title">Periksa Jawaban →</span>
+<span class="action-description">Lihat jawabanmu dan kunci jawaban setiap soal.</span>
+</button>
+
+<button class="action-button leaderboard-button" onclick="openLeaderboardPage()">
+<span class="action-icon">🏆</span>
+<span class="action-title">Papan Peringkat →</span>
+<span class="action-description">Lihat peringkatmu dibandingkan peserta lainnya.</span>
+</button>
+</div>
+</section>
+
+<!-- HALAMAN PEMERIKSAAN JAWABAN -->
+<section id="reviewSection" class="card hidden">
+<button class="secondary back-button" onclick="backToResult()">← Kembali ke Hasil</button>
+
+<div class="page-heading">
+<h1>Periksa Jawaban</h1>
+<p>Berikut rincian jawaban dari setiap soal yang kamu kerjakan.</p>
+</div>
+
 <div id="reviewArea"></div>
 
-<section class="leaderboard-section">
-<div class="leaderboard-heading">
-<h2>🏆 Papan Peringkat</h2>
+<button class="primary" onclick="openLeaderboardPage()">🏆 Lihat Papan Peringkat</button>
+</section>
+
+<!-- HALAMAN LEADERBOARD -->
+<section id="leaderboardSection" class="card hidden">
+<button class="secondary back-button" onclick="backToResult()">← Kembali ke Hasil</button>
+
+<div class="page-heading">
+<h1>🏆 Papan Peringkat</h1>
 <p>Siapa yang menjadi peserta terbaik?</p>
 </div>
+
 <div id="leaderboardArea">
 <div class="leaderboard-empty">Memuat papan peringkat...</div>
 </div>
 </section>
-</section>
+
 </main>
 
 <footer>UJINARA &copy; 2026</footer>
@@ -188,6 +259,8 @@ let timerInterval=null;
 let studentName="";
 let submitting=false;
 let examStartedAt=null;
+let currentResultId=null;
+let lastReviewData=[];
 
 const examSelect=document.getElementById("examSelect");
 const startButton=document.getElementById("startButton");
@@ -217,6 +290,36 @@ function showMessage(elementId,message,isError=false){
 const element=document.getElementById(elementId);
 element.className="message"+(isError?" error":"");
 element.textContent=message;
+}
+
+function showPage(pageId){
+const pages=[
+"startSection",
+"examSection",
+"resultSection",
+"reviewSection",
+"leaderboardSection"
+];
+
+pages.forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==pageId);
+});
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function backToResult(){
+showPage("resultSection");
+}
+
+function openReviewPage(){
+renderReview(lastReviewData);
+showPage("reviewSection");
+}
+
+async function openLeaderboardPage(){
+showPage("leaderboardSection");
+await loadLeaderboard(selectedExam.id,currentResultId);
 }
 
 async function loadExams(){
@@ -307,6 +410,8 @@ throw new Error("Ujian ini belum memiliki soal.");
 answers={};
 currentQuestion=0;
 submitting=false;
+currentResultId=null;
+lastReviewData=[];
 remainingSeconds=Number(selectedExam.duration)*60;
 examStartedAt=new Date().toISOString();
 
@@ -315,8 +420,7 @@ document.getElementById("examSubject").textContent=selectedExam.subject;
 document.getElementById("studentInfo").textContent=
 studentName+" | Kelas "+selectedExam.class_name;
 
-document.getElementById("startSection").classList.add("hidden");
-document.getElementById("examSection").classList.remove("hidden");
+showPage("examSection");
 
 document.getElementById("finishButton").disabled=false;
 document.getElementById("examMessage").innerHTML="";
@@ -596,20 +700,22 @@ if(!data.result_id){
 throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
 }
 
-document.getElementById("examSection").classList.add("hidden");
-document.getElementById("resultSection").classList.remove("hidden");
+currentResultId=data.result_id;
+lastReviewData=data.review||[];
 
 document.getElementById("finalScore").textContent=data.score;
+document.getElementById("correctCount").textContent=data.correct;
+document.getElementById("wrongCount").textContent=
+Number(data.total_questions)-Number(data.correct);
 
 document.getElementById("resultInfo").innerHTML=`
-Nama: ${escapeHTML(studentName)}<br>
-Ujian: ${escapeHTML(selectedExam.title)}<br>
-Mata pelajaran: ${escapeHTML(selectedExam.subject)}<br>
-Jawaban benar: ${data.correct} dari ${data.total_questions}
+<strong>Nama:</strong> ${escapeHTML(studentName)}<br>
+<strong>Ujian:</strong> ${escapeHTML(selectedExam.title)}<br>
+<strong>Mata pelajaran:</strong> ${escapeHTML(selectedExam.subject)}<br>
+<strong>Total soal:</strong> ${escapeHTML(data.total_questions)}
 `;
 
-renderReview(data.review);
-await loadLeaderboard(selectedExam.id,data.result_id);
+showPage("resultSection");
 
 }catch(error){
 submitting=false;
