@@ -52,7 +52,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Mencatat waktu mulai pengerjaan
     const now = new Date();
     let startedAt = new Date(data.started_at);
 
@@ -133,7 +132,7 @@ export async function onRequestPost({ request, env }) {
       (correct / totalQuestions) * 100
     );
 
-    await env.DB.prepare(`
+    const insertResult = await env.DB.prepare(`
       INSERT INTO results (
         student_name,
         class_name,
@@ -154,9 +153,12 @@ export async function onRequestPost({ request, env }) {
       startedAt.toISOString()
     ).run();
 
+    const resultId = insertResult.meta.last_row_id;
+
     return Response.json({
       success: true,
       message: "Hasil ujian berhasil disimpan.",
+      result_id: resultId,
       score,
       correct,
       total_questions: totalQuestions,
