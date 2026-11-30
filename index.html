@@ -168,7 +168,6 @@ h1{font-size:22px}
 <h2>🏆 Papan Peringkat</h2>
 <p>Siapa yang menjadi peserta terbaik?</p>
 </div>
-
 <div id="leaderboardArea">
 <div class="leaderboard-empty">Memuat papan peringkat...</div>
 </div>
@@ -199,7 +198,6 @@ return String(value??"").replace(/[&<>"']/g,character=>({
 })[character]);
 }
 
-/* MENGUBAH DETIK MENJADI JAM, MENIT, DAN DETIK */
 function formatDuration(seconds){
 if(seconds===null||seconds===undefined||!Number.isFinite(Number(seconds))){
 return "Waktu tidak tercatat";
@@ -210,14 +208,8 @@ const hours=Math.floor(total/3600);
 const minutes=Math.floor((total%3600)/60);
 const secs=total%60;
 
-if(hours>0){
-return `${hours} jam ${minutes} menit ${secs} detik`;
-}
-
-if(minutes>0){
-return `${minutes} menit ${secs} detik`;
-}
-
+if(hours>0)return `${hours} jam ${minutes} menit ${secs} detik`;
+if(minutes>0)return `${minutes} menit ${secs} detik`;
 return `${secs} detik`;
 }
 
@@ -388,9 +380,7 @@ document.getElementById("progressBar").style.width=
 
 function moveQuestion(step){
 const next=currentQuestion+step;
-
 if(next<0||next>=questions.length)return;
-
 currentQuestion=next;
 renderQuestion();
 }
@@ -412,9 +402,7 @@ const message=unanswered>0
 ?`Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`
 :"Apakah kamu yakin ingin menyelesaikan ujian?";
 
-if(confirm(message)){
-finishExam();
-}
+if(confirm(message))finishExam();
 }
 
 function renderReview(review){
@@ -431,19 +419,12 @@ const options=Object.entries(item.options||{});
 return `
 <div class="review-item">
 <div class="question-number">SOAL ${index+1}</div>
-
-<div class="review-question">
-${escapeHTML(item.question_text)}
-</div>
+<div class="review-question">${escapeHTML(item.question_text)}</div>
 
 ${options.map(([letter,value])=>{
 let className="review-option";
-
-if(letter===item.correct_answer){
-className+=" correct";
-}else if(letter===item.selected_answer&&!item.is_correct){
-className+=" wrong";
-}
+if(letter===item.correct_answer)className+=" correct";
+else if(letter===item.selected_answer&&!item.is_correct)className+=" wrong";
 
 return `
 <div class="${className}">
@@ -458,22 +439,15 @@ ${letter===item.selected_answer?" — Jawaban kamu":""}
 ${item.is_correct?"✓ Jawaban kamu benar":"✗ Jawaban kamu salah atau belum dijawab"}
 </p>
 
-<div class="muted">
-Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}
-</div>
-
-<div class="muted">
-Kunci jawaban: ${escapeHTML(item.correct_answer)}
-</div>
+<div class="muted">Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}</div>
+<div class="muted">Kunci jawaban: ${escapeHTML(item.correct_answer)}</div>
 </div>
 `;
 }).join("");
 }
 
-/* MEMUAT PAPAN PERINGKAT */
-async function loadLeaderboard(examId){
+async function loadLeaderboard(examId,currentResultId){
 const area=document.getElementById("leaderboardArea");
-
 area.innerHTML='<div class="leaderboard-empty">Memuat papan peringkat...</div>';
 
 try{
@@ -488,7 +462,7 @@ if(!response.ok||!data.success){
 throw new Error(data.message||"Gagal memuat papan peringkat.");
 }
 
-renderLeaderboard(data);
+renderLeaderboard(data,currentResultId);
 
 }catch(error){
 area.innerHTML=`
@@ -499,7 +473,7 @@ Papan peringkat belum dapat dimuat: ${escapeHTML(error.message)}
 }
 }
 
-function renderLeaderboard(data){
+function renderLeaderboard(data,currentResultId){
 const area=document.getElementById("leaderboardArea");
 const participants=data.leaderboard||[];
 
@@ -508,12 +482,8 @@ area.innerHTML='<div class="leaderboard-empty">Belum ada peserta yang menyelesai
 return;
 }
 
-const currentName=studentName.trim().toLowerCase();
-const currentClass=String(selectedExam.class_name||"").trim().toLowerCase();
-
 function isCurrentParticipant(person){
-return String(person.student_name||"").trim().toLowerCase()===currentName
-&& String(person.class_name||"").trim().toLowerCase()===currentClass;
+return Number(person.result_id)===Number(currentResultId);
 }
 
 function medalCard(person){
@@ -536,16 +506,14 @@ className="third";
 }
 
 return `
-<div class="podium-card ${className}">
+<div class="podium-card ${className} ${isCurrentParticipant(person)?"is-you":""}">
 <div class="podium-medal">${medal}</div>
 <div class="podium-rank">PERINGKAT ${person.rank}</div>
 <div class="podium-title">${title}</div>
 <div class="podium-name">${escapeHTML(person.student_name)}</div>
 <div class="podium-class">Kelas ${escapeHTML(person.class_name)}</div>
 <div class="podium-score">${escapeHTML(person.score)}<small> poin</small></div>
-<div class="podium-duration">
-⏱ ${escapeHTML(formatDuration(person.duration_seconds))}
-</div>
+<div class="podium-duration">⏱ ${escapeHTML(formatDuration(person.duration_seconds))}</div>
 ${isCurrentParticipant(person)?'<div class="you-label">Kamu</div>':''}
 </div>
 `;
@@ -569,7 +537,7 @@ ${podiumOrder.map(person=>medalCard(person)).join("")}
 const others=participants.slice(3);
 
 if(others.length>0){
-html+=`<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>`;
+html+='<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>';
 
 html+=others.map(person=>`
 <div class="leaderboard-row ${isCurrentParticipant(person)?"is-you":""}">
@@ -624,6 +592,10 @@ if(!response.ok||!data.success){
 throw new Error(data.message||"Gagal mengirim jawaban.");
 }
 
+if(!data.result_id){
+throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
+}
+
 document.getElementById("examSection").classList.add("hidden");
 document.getElementById("resultSection").classList.remove("hidden");
 
@@ -637,7 +609,7 @@ Jawaban benar: ${data.correct} dari ${data.total_questions}
 `;
 
 renderReview(data.review);
-await loadLeaderboard(selectedExam.id);
+await loadLeaderboard(selectedExam.id,data.result_id);
 
 }catch(error){
 submitting=false;
