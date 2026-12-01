@@ -196,7 +196,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 <script>
 "use strict";
-let exams=[],selectedExam=null,questions=[],answers={},currentQuestion=0,remainingSeconds=0,timerInterval=null,studentName="",submitting=false,examStartedAt=null,currentResultId=null,lastReviewData=[];
+let exams=[],selectedExam=null,questions=[],answers={},currentQuestion=0,remainingSeconds=0,timerInterval=null,studentName="",submitting=false,examStartedAt=null,currentResultId=null,lastReviewData=[],sessionToken="",sessionExpiresAt=null,sessionDeadline=0;
 const ACTIVE_ATTEMPT_KEY="ujinara-active-attempt-v1";
 const examSelect=document.getElementById("examSelect");
 const startButton=document.getElementById("startButton");
@@ -243,15 +243,15 @@ async function openLeaderboardPage(){
   showPage("leaderboardSection");await loadLeaderboard(selectedExam.id,currentResultId);
 }
 function saveActiveAttempt(){
-  if(!selectedExam||!examStartedAt||!studentName)return;
-  const attempt={version:1,studentName,examId:Number(selectedExam.id),startedAt:examStartedAt,answers,currentQuestion,savedAt:new Date().toISOString()};
+  if(!selectedExam||!examStartedAt||!studentName||!sessionToken)return;
+  const attempt={version:1,studentName,examId:Number(selectedExam.id),startedAt:examStartedAt,sessionToken,sessionExpiresAt,answers,currentQuestion,savedAt:new Date().toISOString()};
   try{localStorage.setItem(ACTIVE_ATTEMPT_KEY,JSON.stringify(attempt))}catch(error){console.warn("Tidak dapat menyimpan progres ujian:",error)}
 }
 function getActiveAttempt(){
   try{
     const raw=localStorage.getItem(ACTIVE_ATTEMPT_KEY);if(!raw)return null;
     const attempt=JSON.parse(raw);
-    if(!attempt||attempt.version!==1||typeof attempt.studentName!=="string"||!attempt.studentName.trim()||!Number.isInteger(Number(attempt.examId))||!Number.isFinite(new Date(attempt.startedAt).getTime())||!attempt.answers||typeof attempt.answers!=="object"||Array.isArray(attempt.answers))return null;
+    if(!attempt||attempt.version!==1||typeof attempt.studentName!=="string"||!attempt.studentName.trim()||!Number.isInteger(Number(attempt.examId))||!Number.isFinite(new Date(attempt.startedAt).getTime())||typeof attempt.sessionToken!=="string"||!attempt.sessionToken.trim()||!attempt.answers||typeof attempt.answers!=="object"||Array.isArray(attempt.answers))return null;
     return attempt;
   }catch(error){return null}
 }
@@ -259,23 +259,41 @@ function clearActiveAttempt(){try{localStorage.removeItem(ACTIVE_ATTEMPT_KEY)}ca
 function startExamTimer(){
   clearInterval(timerInterval);
   function refreshTime(){
-    if(!examStartedAt||!selectedExam)return;
-    const elapsed=Math.floor((Date.now()-new Date(examStartedAt).getTime())/1000);
-    remainingSeconds=Math.max(0,Number(selectedExam.duration)*60-elapsed);updateTimer();
-    if(remainingSeconds<=0){clearInterval(timerInterval);finishExam()}
+    if(!sessionDeadline)return;
+    remainingSeconds=Math.max(0,Math.ceil((sessionDeadline-Date.now())/1000));
+    updateTimer();
+    if(remainingSeconds<=0){
+      clearInterval(timerInterval);
+      showMessage("examMessage","Waktu ujian telah berakhir. UJINARA sedang mengirim jawaban yang tersimpan.");
+      finishExam();
+    }
   }
-  refreshTime();if(remainingSeconds>0)timerInterval=setInterval(refreshTime,1000);
+  refreshTime();
+  if(remainingSeconds>0)timerInterval=setInterval(refreshTime,1000);
 }
 async function restoreActiveAttempt(){
   const attempt=getActiveAttempt();if(!attempt)return false;
   const exam=exams.find(item=>Number(item.id)===Number(attempt.examId));
   if(!exam){showMessage("startMessage","Ada ujian tersimpan, tetapi ujian tersebut tidak tersedia saat ini. Progres lokal tetap disimpan.",true);return false}
   try{
+    const resumeResponse=await fetch("/api/resume-session",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({session_token:attempt.sessionToken})
+    });
+    const resumeData=await resumeResponse.json();
+    if(!resumeResponse.ok||!resumeData.success)throw new Error(resumeData.message||"Sesi ujian tidak dapat dipulihkan.");
+    const session=resumeData.session;
+    if(Number(session.exam_id)!==Number(exam.id)||session.student_name!==attempt.studentName||session.class_name!==exam.class_name){
+      throw new Error("Data sesi tidak cocok dengan identitas ujian yang tersimpan.");
+    }
     const response=await fetch("/api/public-questions?exam_id="+encodeURIComponent(exam.id),{cache:"no-store"});
     const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Soal ujian tidak dapat dipulihkan.");
     if(!Array.isArray(data.questions)||!data.questions.length)throw new Error("Soal ujian tidak tersedia.");
-    selectedExam=exam;studentName=attempt.studentName.trim();questions=data.questions;answers=attempt.answers||{};
-    currentQuestion=Math.max(0,Math.min(Number(attempt.currentQuestion)||0,questions.length-1));examStartedAt=attempt.startedAt;
+    selectedExam=exam;studentName=session.student_name;questions=data.questions;answers=attempt.answers||{};
+    currentQuestion=Math.max(0,Math.min(Number(attempt.currentQuestion)||0,questions.length-1));
+    sessionToken=session.session_token;examStartedAt=session.started_at;sessionExpiresAt=session.expires_at;
+    remainingSeconds=Math.max(0,Number(session.remaining_seconds)||0);sessionDeadline=Date.now()+remainingSeconds*1000;
     submitting=false;currentResultId=null;lastReviewData=[];
     document.getElementById("studentName").value=studentName;examSelect.value=String(exam.id);
     const info=document.getElementById("examInfo");
@@ -284,10 +302,14 @@ async function restoreActiveAttempt(){
     document.getElementById("studentInfo").textContent=studentName+" | Kelas "+exam.class_name;
     document.getElementById("finishButton").disabled=false;document.getElementById("examMessage").textContent="";
     showPage("examSection");renderQuestion();
-    const elapsed=Math.floor((Date.now()-new Date(examStartedAt).getTime())/1000);
-    remainingSeconds=Math.max(0,Number(exam.duration)*60-elapsed);
-    if(remainingSeconds<=0){updateTimer();showMessage("examMessage","Waktu ujian telah habis. UJINARA sedang mencoba mengirim jawabanmu.");finishExam()}
-    else{showMessage("examMessage","Ujian sebelumnya berhasil dipulihkan. Jawaban dan waktu tersimpan.");startExamTimer()}
+    if(remainingSeconds<=0){
+      showPage("startSection");
+      showMessage("startMessage","Waktu sesi ujian ini telah berakhir. Jawaban lokal tidak dihapus, tetapi server tidak lagi menerima pengiriman untuk sesi yang kedaluwarsa.",true);
+      return false;
+    }else{
+      showMessage("examMessage","Sesi ujian berhasil dipulihkan dari server. Kamu bisa melanjutkan dari soal terakhir.");
+      startExamTimer();
+    }
     return true;
   }catch(error){
     showPage("startSection");showMessage("startMessage","Ujian sebelumnya belum dapat dipulihkan: "+error.message+" Progres lokal tidak dihapus.",true);return false;
@@ -338,19 +360,42 @@ async function startExam(){
   studentName=document.getElementById("studentName").value.trim();
   if(!studentName){showMessage("startMessage","Masukkan nama lengkap terlebih dahulu.",true);return}
   if(!selectedExam){showMessage("startMessage","Silakan pilih ujian terlebih dahulu.",true);return}
-  startButton.disabled=true;startButton.textContent="Memuat soal...";
+  startButton.disabled=true;startButton.textContent="Menyiapkan sesi ujian...";
   try{
-    const response=await fetch("/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),{cache:"no-store"});
-    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil soal.");
-    questions=Array.isArray(data.questions)?data.questions:[];
+    const questionResponse=await fetch("/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),{cache:"no-store"});
+    const questionData=await questionResponse.json();
+    if(!questionResponse.ok||!questionData.success)throw new Error(questionData.message||"Gagal mengambil soal.");
+    questions=Array.isArray(questionData.questions)?questionData.questions:[];
     if(!questions.length)throw new Error("Ujian ini belum memiliki soal.");
-    answers={};currentQuestion=0;submitting=false;currentResultId=null;lastReviewData=[];examStartedAt=new Date().toISOString();
+
+    const sessionResponse=await fetch("/api/start-session",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        student_name:studentName,
+        class_name:selectedExam.class_name,
+        exam_id:selectedExam.id
+      })
+    });
+    const sessionData=await sessionResponse.json();
+    if(!sessionResponse.ok||!sessionData.success)throw new Error(sessionData.message||"Gagal membuat sesi ujian.");
+
+    sessionToken=sessionData.session_token;
+    examStartedAt=sessionData.started_at;
+    sessionExpiresAt=sessionData.expires_at;
+    const secondsLeft=Math.max(0,Math.floor((new Date(sessionExpiresAt).getTime()-Date.now())/1000));
+    sessionDeadline=Date.now()+secondsLeft*1000;
+    remainingSeconds=secondsLeft;
+    answers={};currentQuestion=0;submitting=false;currentResultId=null;lastReviewData=[];
     saveActiveAttempt();
     document.getElementById("examTitle").textContent=selectedExam.title;document.getElementById("examSubject").textContent=selectedExam.subject;
     document.getElementById("studentInfo").textContent=studentName+" | Kelas "+selectedExam.class_name;
     showPage("examSection");document.getElementById("finishButton").disabled=false;document.getElementById("examMessage").textContent="";
     renderQuestion();startExamTimer();
-  }catch(error){showMessage("startMessage",error.message,true);startButton.disabled=false;startButton.textContent="Mulai Ujian"}
+  }catch(error){
+    showMessage("startMessage",error.message,true);
+    startButton.disabled=false;startButton.textContent="Mulai Ujian";
+  }
 }
 function renderQuestion(){
   const question=questions[currentQuestion];if(!question)return;
@@ -417,11 +462,11 @@ async function finishExam(){
   showMessage("examMessage","Sedang mengirim jawaban dan menghitung nilai...");
   try{
     const response=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-      student_name:studentName,class_name:selectedExam.class_name,exam_id:selectedExam.id,started_at:examStartedAt,answers
+      student_name:studentName,class_name:selectedExam.class_name,exam_id:selectedExam.id,session_token:sessionToken,answers
     })});
     const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengirim jawaban.");
     if(!data.result_id)throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
-    clearActiveAttempt();currentResultId=data.result_id;lastReviewData=data.review||[];
+    clearActiveAttempt();sessionToken="";sessionExpiresAt=null;sessionDeadline=0;startButton.disabled=false;startButton.textContent="Mulai Ujian";currentResultId=data.result_id;lastReviewData=data.review||[];
     document.getElementById("finalScore").textContent=data.score;document.getElementById("correctCount").textContent=data.correct;
     document.getElementById("wrongCount").textContent=Number(data.total_questions)-Number(data.correct);
     document.getElementById("resultTotal").textContent=data.total_questions;
