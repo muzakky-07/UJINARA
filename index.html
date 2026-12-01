@@ -1,801 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>UJINARA — Ujian Online</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --page:#0b1220;--surface:#111c30;--surface2:#17243a;--text:#eef4ff;
+  --muted:#a8b6cc;--line:#293951;--primary:#6d9cff;--primaryText:#071326;
+  --success:#36c98f;--danger:#ff737e;--warning:#f5c66b;--shadow:0 18px 45px rgba(0,0,0,.22);
+}
+:root[data-theme="light"]{
+  --page:#f2f5fa;--surface:#fff;--surface2:#edf2f8;--text:#182438;
+  --muted:#64748b;--line:#dce4ef;--primary:#315fca;--primaryText:#fff;
+  --success:#16845c;--danger:#d83f50;--warning:#95620b;--shadow:0 14px 35px rgba(30,50,80,.09);
+}
+:root[data-theme="purple"]{
+  --page:#160f25;--surface:#211735;--surface2:#302147;--text:#f6efff;
+  --muted:#c0afd8;--line:#47345f;--primary:#bd8cff;--primaryText:#21102f;
+  --success:#5bd6a1;--danger:#ff8298;--warning:#f3ce78;--shadow:0 18px 45px rgba(0,0,0,.25);
+}
+:root[data-theme="green"]{
+  --page:#0c1b19;--surface:#132824;--surface2:#1d3831;--text:#edfff8;
+  --muted:#a9c9bd;--line:#2d5147;--primary:#69d4a8;--primaryText:#082219;
+  --success:#69d4a8;--danger:#ff8790;--warning:#f0cc76;--shadow:0 18px 45px rgba(0,0,0,.22);
+}
+body{margin:0;background:var(--page);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1100px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.08em}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--primary);color:var(--primaryText);font-weight:900}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.15em;font-weight:600}
+.theme-wrap{position:relative}
+.icon-btn,.btn{border:1px solid var(--line);border-radius:12px;padding:10px 15px;background:var(--surface2);color:var(--text);font-weight:700}
+.icon-btn{width:42px;height:42px;padding:0}
+.theme-menu{display:none;position:absolute;right:0;top:50px;width:190px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.theme-menu.open{display:grid;gap:5px}
+.theme-choice{border:0;background:transparent;color:var(--text);padding:9px 11px;text-align:left;border-radius:9px}
+.theme-choice:hover,.theme-choice.active{background:var(--surface2);outline:1px solid var(--line)}
+.container{max-width:900px;margin:38px auto;padding:0 20px 60px}
+.hero{margin-bottom:22px}
+.eyebrow{color:var(--primary);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:8px 0}
+h2{font-size:23px;margin:0 0 8px}
+h3{margin:0 0 8px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:var(--shadow);margin-bottom:18px}
+.form-grid{display:grid;gap:17px}
+.field label{display:block;font-size:13px;font-weight:750;margin-bottom:7px}
+.field input,.field select{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--page);color:var(--text);outline:none}
+.field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+.btn-primary{background:var(--primary);color:var(--primaryText);border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.actions .btn{min-height:45px}
+.exam-info{padding:13px 15px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin-top:13px;color:var(--muted)}
+.message{padding:12px 14px;border-radius:11px;background:var(--surface2);color:var(--muted);margin-top:14px}
+.message.error{color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}
+.hidden{display:none!important}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}
+.timer{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums;padding:8px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+.progress-track{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:16px 0 22px}
+.progress-bar{height:100%;width:0;background:var(--primary);transition:width .2s}
+.question-number{font-size:12px;letter-spacing:.12em;color:var(--primary);font-weight:850;margin-bottom:10px}
+.question-text{font-size:18px;font-weight:700;white-space:pre-wrap;margin-bottom:18px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:var(--page);cursor:pointer}
+.option:has(input:checked){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--page))}
+.option input{margin-top:5px;accent-color:var(--primary)}
+.student-meta{font-size:13px;color:var(--muted);margin-top:5px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.dashboard-stat{padding:17px;background:var(--surface2);border:1px solid var(--line);border-radius:14px}
+.dashboard-stat-icon{font-size:22px}.dashboard-stat-value{font-size:27px;font-weight:850}.dashboard-stat-label{font-size:12px;color:var(--muted)}
+.history-item,.review-item,.leaderboard-row{border:1px solid var(--line);background:var(--surface2);padding:15px;border-radius:13px;margin:10px 0}
+.history-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}.history-score{color:var(--success)}
+.history-meta{font-size:13px;color:var(--muted);margin-top:7px}
+.dashboard-history-title,.leaderboard-list-title{margin-top:24px}
+.result-score{text-align:center;font-size:64px;font-weight:900;color:var(--primary);line-height:1.1;margin:15px 0}
+.result-caption{text-align:center;color:var(--muted)}
+.result-info{background:var(--surface2);padding:15px;border-radius:12px;margin:18px 0}
+.review-question{font-weight:750;margin-bottom:12px;white-space:pre-wrap}
+.review-option{padding:9px 11px;border-radius:9px;background:var(--page);margin:6px 0}
+.review-option.correct{border:1px solid var(--success)}
+.review-option.wrong{border:1px solid var(--danger)}
+.review-status{font-weight:800}
+.leaderboard-total{text-align:center;color:var(--muted);margin-bottom:15px}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}
+.podium-card{padding:16px 10px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--surface2);min-width:0}
+.podium-card.first{transform:translateY(-8px);border-color:var(--warning)}
+.podium-medal{font-size:26px}.podium-rank{font-size:10px;color:var(--muted);font-weight:850}
+.podium-title{font-size:12px;font-weight:800;margin:4px 0}
+.podium-name{font-weight:800;overflow-wrap:anywhere}.podium-class,.podium-duration{font-size:11px;color:var(--muted)}
+.podium-score{font-size:20px;font-weight:900;color:var(--primary)}
+.leaderboard-row{display:flex;align-items:center;gap:13px}
+.leaderboard-rank{font-weight:900;color:var(--primary);font-size:20px}
+.leaderboard-person{flex:1;min-width:0}.leaderboard-person span{display:block;font-size:12px;color:var(--muted)}
+.leaderboard-points{font-weight:900;white-space:nowrap}
+.you-label{font-size:11px;color:var(--success);font-weight:900}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:600px){.container{margin:24px auto}.section-head{display:block}.timer{display:inline-block;margin-top:10px}.stats-grid{grid-template-columns:1fr 1fr}.podium{gap:6px}.podium-card{padding:12px 6px}.podium-name{font-size:12px}.actions .btn{flex:1}.topbar-inner{padding:11px 16px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="brand-mark">U</div><div>UJINARA<small>PLATFORM UJIAN ONLINE</small></div></div>
+    <div class="theme-wrap">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Pilih tema" aria-expanded="false" onclick="toggleThemeMenu()">◐</button>
+      <div class="theme-menu" id="themeMenu" role="menu">
+        <button class="theme-choice" type="button" data-theme-choice="dark" onclick="setTheme('dark')">🌙 Gelap</button>
+        <button class="theme-choice" type="button" data-theme-choice="light" onclick="setTheme('light')">☀️ Terang</button>
+        <button class="theme-choice" type="button" data-theme-choice="purple" onclick="setTheme('purple')">💜 Ungu</button>
+        <button class="theme-choice" type="button" data-theme-choice="green" onclick="setTheme('green')">🌿 Hijau</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section id="startSection">
+    <div class="hero"><div class="eyebrow">Selamat datang</div><h1>Siap menguji kemampuanmu?</h1><p class="muted">Isi identitas dan pilih ujian yang akan kamu kerjakan.</p></div>
+    <div class="card">
+      <h2>Mulai Ujian</h2>
+      <p class="muted">Pastikan nama dan ujian yang dipilih sudah benar sebelum memulai.</p>
+      <div class="form-grid">
+        <div class="field"><label for="studentName">Nama lengkap</label><input id="studentName" type="text" maxlength="100" placeholder="Masukkan nama lengkap" autocomplete="name"></div>
+        <div class="field"><label for="examSelect">Pilih ujian</label><select id="examSelect"><option value="">Memuat daftar ujian...</option></select></div>
+      </div>
+      <div id="examInfo" class="exam-info hidden"></div>
+      <div class="actions">
+        <button id="startButton" class="btn btn-primary" type="button" disabled onclick="startExam()">Mulai Ujian</button>
+        <button class="btn" type="button" onclick="openStudentDashboard()">Dashboard Peserta</button>
+      </div>
+      <div id="startMessage" class="message" role="status">Memuat daftar ujian...</div>
+    </div>
+  </section>
+
+  <section id="dashboardSection" class="hidden">
+    <div class="card">
+      <div class="section-head"><div><div class="eyebrow">Area peserta</div><h2>Dashboard Peserta</h2><div id="dashboardStudentName" class="muted"></div></div><button class="btn" type="button" onclick="showPage('startSection')">Kembali</button></div>
+      <div id="dashboardContent"><div class="message">Memuat dashboard...</div></div>
+    </div>
+  </section>
+
+  <section id="examSection" class="hidden">
+    <div class="card">
+      <div class="section-head"><div><div class="eyebrow" id="examSubject">Ujian</div><h2 id="examTitle">Ujian</h2><div id="studentInfo" class="student-meta"></div></div><div class="timer" id="timer">00:00</div></div>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="questionArea"></div>
+      <div class="actions">
+        <button id="prevButton" class="btn" type="button" onclick="moveQuestion(-1)" disabled>Sebelumnya</button>
+        <button id="nextButton" class="btn" type="button" onclick="moveQuestion(1)">Berikutnya</button>
+        <button id="finishButton" class="btn btn-primary" type="button" onclick="confirmFinish()">Selesaikan Ujian</button>
+      </div>
+      <div id="examMessage" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="resultSection" class="hidden">
+    <div class="card">
+      <div class="eyebrow" style="text-align:center">Ujian selesai</div><h2 style="text-align:center">Hasil Ujian</h2>
+      <div id="finalScore" class="result-score">0</div><div class="result-caption">Nilai akhir</div>
+      <div class="stats-grid">
+        <div class="dashboard-stat"><div class="dashboard-stat-icon">✓</div><div id="correctCount" class="dashboard-stat-value">0</div><div class="dashboard-stat-label">Jawaban benar</div></div>
+        <div class="dashboard-stat"><div class="dashboard-stat-icon">×</div><div id="wrongCount" class="dashboard-stat-value">0</div><div class="dashboard-stat-label">Jawaban salah</div></div>
+        <div class="dashboard-stat"><div class="dashboard-stat-icon">◎</div><div id="resultTotal" class="dashboard-stat-value">0</div><div class="dashboard-stat-label">Jumlah soal</div></div>
+      </div>
+      <div id="resultInfo" class="result-info"></div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" onclick="openReviewPage()">Lihat Pembahasan</button>
+        <button class="btn" type="button" onclick="openLeaderboardPage()">Papan Peringkat</button>
+        <button class="btn" type="button" onclick="showPage('startSection')">Kembali ke Beranda</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviewSection" class="hidden">
+    <div class="card">
+      <div class="section-head"><div><div class="eyebrow">Evaluasi</div><h2>Pembahasan Jawaban</h2></div><button class="btn" type="button" onclick="backToResult()">Kembali ke Hasil</button></div>
+      <div id="reviewArea"></div>
+    </div>
+  </section>
+
+  <section id="leaderboardSection" class="hidden">
+    <div class="card">
+      <div class="section-head"><div><div class="eyebrow">Kompetisi sehat</div><h2>Papan Peringkat</h2></div><button class="btn" type="button" onclick="backToResult()">Kembali ke Hasil</button></div>
+      <div id="leaderboardArea"></div>
+    </div>
+  </section>
+</main>
+<footer>UJINARA · Belajar, berlatih, dan berkembang</footer>
 
 <script>
-let exams=[];
-let selectedExam=null;
-let questions=[];
-let answers={};
-let currentQuestion=0;
-let remainingSeconds=0;
-let timerInterval=null;
-let studentName="";
-let submitting=false;
-let examStartedAt=null;
-let currentResultId=null;
-let lastReviewData=[];
-
+"use strict";
+let exams=[],selectedExam=null,questions=[],answers={},currentQuestion=0,remainingSeconds=0,timerInterval=null,studentName="",submitting=false,examStartedAt=null,currentResultId=null,lastReviewData=[];
 const ACTIVE_ATTEMPT_KEY="ujinara-active-attempt-v1";
 const examSelect=document.getElementById("examSelect");
 const startButton=document.getElementById("startButton");
 
-/* TEMA */
-
 function setTheme(theme){
-  const allowed = ["dark", "light", "purple", "green"];
-
-  if (!allowed.includes(theme)) theme = "dark";
-
-  document.documentElement.dataset.theme = theme;
-
-  try {
-    localStorage.setItem("ujinara-theme", theme);
-  } catch(error) {}
-
-  document.querySelectorAll("[data-theme-choice]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.themeChoice === theme
-    );
-  });
-
-  const menu = document.getElementById("themeMenu");
-  const toggle = document.getElementById("themeToggle");
-
-  if (menu) menu.classList.remove("open");
-  if (toggle) toggle.setAttribute("aria-expanded", "false");
+  const allowed=["dark","light","purple","green"];
+  if(!allowed.includes(theme))theme="dark";
+  document.documentElement.dataset.theme=theme;
+  try{localStorage.setItem("ujinara-theme",theme)}catch(error){}
+  document.querySelectorAll("[data-theme-choice]").forEach(button=>button.classList.toggle("active",button.dataset.themeChoice===theme));
+  const menu=document.getElementById("themeMenu"),toggle=document.getElementById("themeToggle");
+  if(menu)menu.classList.remove("open");
+  if(toggle)toggle.setAttribute("aria-expanded","false");
 }
-
 function toggleThemeMenu(){
-  const menu = document.getElementById("themeMenu");
-  const toggle = document.getElementById("themeToggle");
-
-  if (!menu || !toggle) return;
-
-  const opened = menu.classList.toggle("open");
-  toggle.setAttribute("aria-expanded", String(opened));
+  const menu=document.getElementById("themeMenu"),toggle=document.getElementById("themeToggle");
+  if(!menu||!toggle)return;
+  const opened=menu.classList.toggle("open");toggle.setAttribute("aria-expanded",String(opened));
 }
-
 (function loadSavedTheme(){
-  let saved = "dark";
-
-  try {
-    saved = localStorage.getItem("ujinara-theme") || "dark";
-  } catch(error) {}
-
+  let saved="dark";try{saved=localStorage.getItem("ujinara-theme")||"dark"}catch(error){}
   setTheme(saved);
 })();
-
-document.addEventListener("click", function(event){
-  const menu = document.getElementById("themeMenu");
-  const toggle = document.getElementById("themeToggle");
-
-  if (!menu || !toggle) return;
-
-  if (
-    !menu.contains(event.target) &&
-    !toggle.contains(event.target)
-  ) {
-    menu.classList.remove("open");
-    toggle.setAttribute("aria-expanded", "false");
-  }
+document.addEventListener("click",function(event){
+  const menu=document.getElementById("themeMenu"),toggle=document.getElementById("themeToggle");
+  if(!menu||!toggle)return;
+  if(!menu.contains(event.target)&&!toggle.contains(event.target)){menu.classList.remove("open");toggle.setAttribute("aria-expanded","false")}
 });
-
-/* FUNGSI UMUM */
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,character=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-})[character]);
-}
-
-function formatDuration(seconds){
-if(seconds===null||seconds===undefined||!Number.isFinite(Number(seconds)))return "Waktu tidak tercatat";
-let total=Math.max(0,Math.floor(Number(seconds)));
-const hours=Math.floor(total/3600);
-const minutes=Math.floor((total%3600)/60);
-const secs=total%60;
-if(hours>0)return `${hours} jam ${minutes} menit ${secs} detik`;
-if(minutes>0)return `${minutes} menit ${secs} detik`;
-return `${secs} detik`;
-}
-
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function showMessage(elementId,message,isError=false){
-const element=document.getElementById(elementId);
-element.className="message"+(isError?" error":"");
-element.textContent=message;
+  const element=document.getElementById(elementId);if(!element)return;
+  element.className="message"+(isError?" error":"");element.textContent=message;
 }
-
 function showPage(pageId){
-["startSection","dashboardSection","examSection","resultSection","reviewSection","leaderboardSection"].forEach(id=>{
-document.getElementById(id).classList.toggle("hidden",id!==pageId);
-});
-window.scrollTo({top:0,behavior:"smooth"});
+  ["startSection","dashboardSection","examSection","resultSection","reviewSection","leaderboardSection"].forEach(id=>{
+    const element=document.getElementById(id);if(element)element.classList.toggle("hidden",id!==pageId);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-
 function backToResult(){showPage("resultSection")}
 function openReviewPage(){renderReview(lastReviewData);showPage("reviewSection")}
 async function openLeaderboardPage(){
-showPage("leaderboardSection");
-await loadLeaderboard(selectedExam.id,currentResultId);
+  if(!selectedExam){showPage("startSection");return}
+  showPage("leaderboardSection");await loadLeaderboard(selectedExam.id,currentResultId);
 }
-
-/* PENYIMPANAN UJIAN OTOMATIS */
 function saveActiveAttempt(){
-if(!selectedExam||!examStartedAt||!studentName)return;
-
-const attempt={
-version:1,
-studentName,
-examId:Number(selectedExam.id),
-startedAt:examStartedAt,
-answers,
-currentQuestion,
-savedAt:new Date().toISOString()
-};
-
-try{
-localStorage.setItem(ACTIVE_ATTEMPT_KEY,JSON.stringify(attempt));
-}catch(error){
-console.warn("Tidak dapat menyimpan progres ujian:",error);
+  if(!selectedExam||!examStartedAt||!studentName)return;
+  const attempt={version:1,studentName,examId:Number(selectedExam.id),startedAt:examStartedAt,answers,currentQuestion,savedAt:new Date().toISOString()};
+  try{localStorage.setItem(ACTIVE_ATTEMPT_KEY,JSON.stringify(attempt))}catch(error){console.warn("Tidak dapat menyimpan progres ujian:",error)}
 }
-}
-
 function getActiveAttempt(){
-try{
-const raw=localStorage.getItem(ACTIVE_ATTEMPT_KEY);
-if(!raw)return null;
-
-const attempt=JSON.parse(raw);
-
-if(
-!attempt||
-attempt.version!==1||
-typeof attempt.studentName!=="string"||
-!attempt.studentName.trim()||
-!Number.isInteger(Number(attempt.examId))||
-!Number.isFinite(new Date(attempt.startedAt).getTime())||
-!attempt.answers||
-typeof attempt.answers!=="object"||
-Array.isArray(attempt.answers)
-){
-return null;
+  try{
+    const raw=localStorage.getItem(ACTIVE_ATTEMPT_KEY);if(!raw)return null;
+    const attempt=JSON.parse(raw);
+    if(!attempt||attempt.version!==1||typeof attempt.studentName!=="string"||!attempt.studentName.trim()||!Number.isInteger(Number(attempt.examId))||!Number.isFinite(new Date(attempt.startedAt).getTime())||!attempt.answers||typeof attempt.answers!=="object"||Array.isArray(attempt.answers))return null;
+    return attempt;
+  }catch(error){return null}
 }
-
-return attempt;
-}catch(error){
-return null;
-}
-}
-
-function clearActiveAttempt(){
-try{
-localStorage.removeItem(ACTIVE_ATTEMPT_KEY);
-}catch(error){
-console.warn("Tidak dapat menghapus progres ujian:",error);
-}
-}
-
+function clearActiveAttempt(){try{localStorage.removeItem(ACTIVE_ATTEMPT_KEY)}catch(error){console.warn(error)}}
 function startExamTimer(){
-clearInterval(timerInterval);
-
-function refreshTime(){
-if(!examStartedAt||!selectedExam)return;
-
-const startedTime=new Date(examStartedAt).getTime();
-const durationSeconds=Number(selectedExam.duration)*60;
-const elapsedSeconds=Math.floor((Date.now()-startedTime)/1000);
-
-remainingSeconds=Math.max(0,durationSeconds-elapsedSeconds);
-updateTimer();
-
-if(remainingSeconds<=0){
-clearInterval(timerInterval);
-finishExam();
+  clearInterval(timerInterval);
+  function refreshTime(){
+    if(!examStartedAt||!selectedExam)return;
+    const elapsed=Math.floor((Date.now()-new Date(examStartedAt).getTime())/1000);
+    remainingSeconds=Math.max(0,Number(selectedExam.duration)*60-elapsed);updateTimer();
+    if(remainingSeconds<=0){clearInterval(timerInterval);finishExam()}
+  }
+  refreshTime();if(remainingSeconds>0)timerInterval=setInterval(refreshTime,1000);
 }
-}
-
-refreshTime();
-
-if(remainingSeconds>0){
-timerInterval=setInterval(refreshTime,1000);
-}
-}
-
 async function restoreActiveAttempt(){
-const attempt=getActiveAttempt();
-if(!attempt)return false;
-
-const exam=exams.find(item=>Number(item.id)===Number(attempt.examId));
-
-if(!exam){
-clearActiveAttempt();
-showMessage(
-"startMessage",
-"Ujian yang sebelumnya kamu kerjakan sudah tidak tersedia atau tidak aktif. Silakan pilih ujian yang tersedia.",
-true
-);
-return false;
+  const attempt=getActiveAttempt();if(!attempt)return false;
+  const exam=exams.find(item=>Number(item.id)===Number(attempt.examId));
+  if(!exam){showMessage("startMessage","Ada ujian tersimpan, tetapi ujian tersebut tidak tersedia saat ini. Progres lokal tetap disimpan.",true);return false}
+  try{
+    const response=await fetch("/api/public-questions?exam_id="+encodeURIComponent(exam.id),{cache:"no-store"});
+    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Soal ujian tidak dapat dipulihkan.");
+    if(!Array.isArray(data.questions)||!data.questions.length)throw new Error("Soal ujian tidak tersedia.");
+    selectedExam=exam;studentName=attempt.studentName.trim();questions=data.questions;answers=attempt.answers||{};
+    currentQuestion=Math.max(0,Math.min(Number(attempt.currentQuestion)||0,questions.length-1));examStartedAt=attempt.startedAt;
+    submitting=false;currentResultId=null;lastReviewData=[];
+    document.getElementById("studentName").value=studentName;examSelect.value=String(exam.id);
+    const info=document.getElementById("examInfo");
+    info.innerHTML="<strong>"+escapeHTML(exam.subject)+"</strong><br>Kelas: "+escapeHTML(exam.class_name)+"<br>Durasi: "+escapeHTML(exam.duration)+" menit";info.classList.remove("hidden");
+    startButton.disabled=true;document.getElementById("examTitle").textContent=exam.title;document.getElementById("examSubject").textContent=exam.subject;
+    document.getElementById("studentInfo").textContent=studentName+" | Kelas "+exam.class_name;
+    document.getElementById("finishButton").disabled=false;document.getElementById("examMessage").textContent="";
+    showPage("examSection");renderQuestion();
+    const elapsed=Math.floor((Date.now()-new Date(examStartedAt).getTime())/1000);
+    remainingSeconds=Math.max(0,Number(exam.duration)*60-elapsed);
+    if(remainingSeconds<=0){updateTimer();showMessage("examMessage","Waktu ujian telah habis. UJINARA sedang mencoba mengirim jawabanmu.");finishExam()}
+    else{showMessage("examMessage","Ujian sebelumnya berhasil dipulihkan. Jawaban dan waktu tersimpan.");startExamTimer()}
+    return true;
+  }catch(error){
+    showPage("startSection");showMessage("startMessage","Ujian sebelumnya belum dapat dipulihkan: "+error.message+" Progres lokal tidak dihapus.",true);return false;
+  }
 }
-
-try{
-const response=await fetch(
-"/api/public-questions?exam_id="+encodeURIComponent(exam.id),
-{cache:"no-store"}
-);
-const data=await response.json();
-
-if(!response.ok||!data.success)throw new Error(data.message||"Soal ujian tidak dapat dipulihkan.");
-
-if(!Array.isArray(data.questions)||data.questions.length===0){
-throw new Error("Soal ujian tidak tersedia.");
-}
-
-selectedExam=exam;
-studentName=attempt.studentName.trim();
-questions=data.questions;
-answers=attempt.answers||{};
-currentQuestion=Math.max(
-0,
-Math.min(
-Number(attempt.currentQuestion)||0,
-questions.length-1
-)
-);
-examStartedAt=attempt.startedAt;
-submitting=false;
-currentResultId=null;
-lastReviewData=[];
-
-document.getElementById("studentName").value=studentName;
-examSelect.value=String(exam.id);
-
-const info=document.getElementById("examInfo");
-info.innerHTML=
-`<strong>${escapeHTML(exam.subject)}</strong><br>
-Kelas: ${escapeHTML(exam.class_name)}<br>
-Durasi: ${escapeHTML(exam.duration)} menit`;
-info.classList.remove("hidden");
-
-startButton.disabled=true;
-
-document.getElementById("examTitle").textContent=exam.title;
-document.getElementById("examSubject").textContent=exam.subject;
-document.getElementById("studentInfo").textContent=
-studentName+" | Kelas "+exam.class_name;
-
-document.getElementById("finishButton").disabled=false;
-document.getElementById("examMessage").innerHTML="";
-
-showPage("examSection");
-renderQuestion();
-
-const elapsedSeconds=Math.floor(
-(Date.now()-new Date(examStartedAt).getTime())/1000
-);
-remainingSeconds=Math.max(
-0,
-Number(exam.duration)*60-elapsedSeconds
-);
-
-if(remainingSeconds<=0){
-updateTimer();
-showMessage(
-"examMessage",
-"Waktu ujian telah habis. UJINARA sedang mencoba mengirim jawabanmu."
-);
-finishExam();
-}else{
-showMessage(
-"examMessage",
-"Ujian sebelumnya berhasil dipulihkan. Kamu bisa melanjutkan dari soal terakhir."
-);
-startExamTimer();
-}
-
-return true;
-
-}catch(error){
-clearActiveAttempt();
-showPage("startSection");
-showMessage(
-"startMessage",
-"Ujian sebelumnya tidak dapat dipulihkan: "+error.message+
-" Silakan mulai kembali jika ujian masih tersedia.",
-true
-);
-return false;
-}
-}
-
-/* DASHBOARD PESERTA */
 async function openStudentDashboard(){
-const name=document.getElementById("studentName").value.trim();
-
-if(!name){
-showMessage("startMessage","Masukkan nama lengkap terlebih dahulu untuk membuka dashboard.",true);
-document.getElementById("studentName").focus();
-return;
+  const name=document.getElementById("studentName").value.trim();
+  if(!name){showMessage("startMessage","Masukkan nama lengkap terlebih dahulu untuk membuka dashboard.",true);document.getElementById("studentName").focus();return}
+  studentName=name;document.getElementById("dashboardStudentName").textContent=name;
+  document.getElementById("dashboardContent").innerHTML='<div class="message">Memuat dashboard...</div>';showPage("dashboardSection");
+  try{
+    const response=await fetch("/api/student-dashboard?name="+encodeURIComponent(name),{cache:"no-store"});
+    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Gagal memuat dashboard.");
+    const stats=data.statistics||{},history=Array.isArray(data.history)?data.history:[];
+    document.getElementById("dashboardContent").innerHTML=`
+      <div class="stats-grid">
+        <div class="dashboard-stat"><div class="dashboard-stat-icon">📝</div><div class="dashboard-stat-value">${Number(stats.total_attempts)||0}</div><div class="dashboard-stat-label">Total Ujian</div></div>
+        <div class="dashboard-stat"><div class="dashboard-stat-icon">📈</div><div class="dashboard-stat-value">${Number(stats.average_score)||0}</div><div class="dashboard-stat-label">Rata-rata Nilai</div></div>
+        <div class="dashboard-stat"><div class="dashboard-stat-icon">🏆</div><div class="dashboard-stat-value">${Number(stats.highest_score)||0}</div><div class="dashboard-stat-label">Nilai Tertinggi</div></div>
+      </div><h3 class="dashboard-history-title">📚 Riwayat Ujian</h3><div id="dashboardHistory"></div>`;
+    const area=document.getElementById("dashboardHistory");
+    if(!history.length){area.innerHTML='<div class="message">Belum ada riwayat ujian untuk nama ini. Yuk, mulai ujian pertamamu!</div>';return}
+    area.innerHTML=history.map(item=>{
+      const date=item.created_at?new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Tanggal tidak tersedia";
+      return `<div class="history-item"><div class="history-top"><div>${escapeHTML(item.exam_title||item.subject||"Ujian")}</div><div class="history-score">${escapeHTML(item.score)} / 100</div></div><div class="history-meta">Mata pelajaran: ${escapeHTML(item.subject||"-")}<br>Kelas: ${escapeHTML(item.class_name||"-")}<br>Jumlah soal: ${escapeHTML(item.total_questions??"-")}<br>Tanggal: ${escapeHTML(date)}</div></div>`;
+    }).join("");
+  }catch(error){document.getElementById("dashboardContent").innerHTML='<div class="message error">'+escapeHTML(error.message)+'</div>'}
 }
-
-studentName=name;
-document.getElementById("dashboardStudentName").textContent=name;
-document.getElementById("dashboardContent").innerHTML=
-'<div class="dashboard-loading">Memuat dashboard...</div>';
-
-showPage("dashboardSection");
-
-try{
-const response=await fetch(
-"/api/student-dashboard?name="+encodeURIComponent(name),
-{cache:"no-store"}
-);
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal memuat dashboard.");
-}
-
-const stats=data.statistics||{};
-const history=Array.isArray(data.history)?data.history:[];
-
-document.getElementById("dashboardContent").innerHTML=`
-<div class="dashboard-stats">
- <div class="dashboard-stat">
-  <div class="dashboard-stat-icon">📝</div>
-  <div class="dashboard-stat-value">${Number(stats.total_attempts)||0}</div>
-  <div class="dashboard-stat-label">Total Ujian</div>
- </div>
- <div class="dashboard-stat">
-  <div class="dashboard-stat-icon">📈</div>
-  <div class="dashboard-stat-value">${Number(stats.average_score)||0}</div>
-  <div class="dashboard-stat-label">Rata-rata Nilai</div>
- </div>
- <div class="dashboard-stat">
-  <div class="dashboard-stat-icon">🏆</div>
-  <div class="dashboard-stat-value">${Number(stats.highest_score)||0}</div>
-  <div class="dashboard-stat-label">Nilai Tertinggi</div>
- </div>
-</div>
-<h2 class="dashboard-history-title">📚 Riwayat Ujian</h2>
-<div id="dashboardHistory"></div>
-`;
-
-const historyArea=document.getElementById("dashboardHistory");
-
-if(history.length===0){
-historyArea.innerHTML=
-'<div class="history-empty">Belum ada riwayat ujian untuk nama ini.<br>Yuk, mulai kerjakan ujian pertamamu di UJINARA!</div>';
-return;
-}
-
-historyArea.innerHTML=history.map(item=>{
-const examTitle=item.exam_title||item.subject||"Ujian";
-const date=item.created_at?
-new Date(item.created_at).toLocaleString("id-ID",{
-dateStyle:"medium",
-timeStyle:"short"
-}):"Tanggal tidak tersedia";
-
-return `
-<div class="history-item">
- <div class="history-top">
-  <div class="history-exam">${escapeHTML(examTitle)}</div>
-  <div class="history-score">${escapeHTML(item.score)}<span class="muted"> / 100</span></div>
- </div>
- <div class="history-meta">
-  Mata pelajaran: ${escapeHTML(item.subject||"-")}<br>
-  Kelas: ${escapeHTML(item.class_name||"-")}<br>
-  Jumlah soal: ${escapeHTML(item.total_questions??"-")}<br>
-  Tanggal: ${escapeHTML(date)}
- </div>
-</div>`;
-}).join("");
-
-}catch(error){
-document.getElementById("dashboardContent").innerHTML=
-`<div class="message error">${escapeHTML(error.message)}</div>`;
-}
-}
-
-/* DAFTAR UJIAN */
 async function loadExams(){
-try{
-const response=await fetch("/api/exams",{cache:"no-store"});
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal mengambil daftar ujian.");
+  try{
+    const response=await fetch("/api/exams",{cache:"no-store"});const data=await response.json();
+    if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil daftar ujian.");
+    exams=Array.isArray(data.exams)?data.exams:[];
+    examSelect.innerHTML='<option value="">-- Pilih ujian --</option>';
+    if(!exams.length){examSelect.innerHTML='<option value="">Belum ada ujian aktif</option>';showMessage("startMessage","Saat ini belum ada ujian yang tersedia.");return}
+    exams.forEach(exam=>{const option=document.createElement("option");option.value=exam.id;option.textContent=exam.title;examSelect.appendChild(option)});
+    await restoreActiveAttempt();
+  }catch(error){examSelect.innerHTML='<option value="">Gagal memuat ujian</option>';showMessage("startMessage",error.message,true)}
 }
-
-exams=data.exams||[];
-examSelect.innerHTML='<option value="">-- Pilih ujian --</option>';
-
-if(exams.length===0){
-examSelect.innerHTML='<option value="">Belum ada ujian aktif</option>';
-showMessage("startMessage","Saat ini belum ada ujian yang tersedia.");
-return;
-}
-
-exams.forEach(exam=>{
-const option=document.createElement("option");
-option.value=exam.id;
-option.textContent=exam.title;
-examSelect.appendChild(option);
-});
-
-await restoreActiveAttempt();
-
-}catch(error){
-examSelect.innerHTML='<option value="">Gagal memuat ujian</option>';
-showMessage("startMessage",error.message,true);
-}
-}
-
 examSelect.addEventListener("change",function(){
-selectedExam=exams.find(exam=>String(exam.id)===this.value)||null;
-const info=document.getElementById("examInfo");
-
-if(!selectedExam){
-info.classList.add("hidden");
-startButton.disabled=true;
-return;
-}
-
-info.innerHTML=
-`<strong>${escapeHTML(selectedExam.subject)}</strong><br>
-Kelas: ${escapeHTML(selectedExam.class_name)}<br>
-Durasi: ${escapeHTML(selectedExam.duration)} menit`;
-
-info.classList.remove("hidden");
-startButton.disabled=false;
+  selectedExam=exams.find(exam=>String(exam.id)===this.value)||null;
+  const info=document.getElementById("examInfo");
+  if(!selectedExam){info.classList.add("hidden");startButton.disabled=true;return}
+  info.innerHTML="<strong>"+escapeHTML(selectedExam.subject)+"</strong><br>Kelas: "+escapeHTML(selectedExam.class_name)+"<br>Durasi: "+escapeHTML(selectedExam.duration)+" menit";
+  info.classList.remove("hidden");startButton.disabled=false;
 });
-
-/* MULAI UJIAN BARU */
 async function startExam(){
-studentName=document.getElementById("studentName").value.trim();
-
-if(!studentName){
-showMessage("startMessage","Masukkan nama lengkap terlebih dahulu.",true);
-return;
+  studentName=document.getElementById("studentName").value.trim();
+  if(!studentName){showMessage("startMessage","Masukkan nama lengkap terlebih dahulu.",true);return}
+  if(!selectedExam){showMessage("startMessage","Silakan pilih ujian terlebih dahulu.",true);return}
+  startButton.disabled=true;startButton.textContent="Memuat soal...";
+  try{
+    const response=await fetch("/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),{cache:"no-store"});
+    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengambil soal.");
+    questions=Array.isArray(data.questions)?data.questions:[];
+    if(!questions.length)throw new Error("Ujian ini belum memiliki soal.");
+    answers={};currentQuestion=0;submitting=false;currentResultId=null;lastReviewData=[];examStartedAt=new Date().toISOString();
+    saveActiveAttempt();
+    document.getElementById("examTitle").textContent=selectedExam.title;document.getElementById("examSubject").textContent=selectedExam.subject;
+    document.getElementById("studentInfo").textContent=studentName+" | Kelas "+selectedExam.class_name;
+    showPage("examSection");document.getElementById("finishButton").disabled=false;document.getElementById("examMessage").textContent="";
+    renderQuestion();startExamTimer();
+  }catch(error){showMessage("startMessage",error.message,true);startButton.disabled=false;startButton.textContent="Mulai Ujian"}
 }
-
-if(!selectedExam){
-showMessage("startMessage","Silakan pilih ujian terlebih dahulu.",true);
-return;
-}
-
-startButton.disabled=true;
-startButton.textContent="Memuat soal...";
-
-try{
-const response=await fetch(
-"/api/public-questions?exam_id="+encodeURIComponent(selectedExam.id),
-{cache:"no-store"}
-);
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal mengambil soal.");
-}
-
-questions=data.questions||[];
-
-if(questions.length===0){
-throw new Error("Ujian ini belum memiliki soal.");
-}
-
-answers={};
-currentQuestion=0;
-submitting=false;
-currentResultId=null;
-lastReviewData=[];
-examStartedAt=new Date().toISOString();
-
-saveActiveAttempt();
-
-document.getElementById("examTitle").textContent=selectedExam.title;
-document.getElementById("examSubject").textContent=selectedExam.subject;
-document.getElementById("studentInfo").textContent=
-studentName+" | Kelas "+selectedExam.class_name;
-
-showPage("examSection");
-document.getElementById("finishButton").disabled=false;
-document.getElementById("examMessage").innerHTML="";
-
-renderQuestion();
-startExamTimer();
-
-}catch(error){
-showMessage("startMessage",error.message,true);
-startButton.disabled=false;
-startButton.textContent="Mulai Ujian";
-}
-}
-
-/* SOAL DAN JAWABAN */
 function renderQuestion(){
-const question=questions[currentQuestion];
-
-if(!question)return;
-
-const options=[
-["A",question.option_a],
-["B",question.option_b],
-["C",question.option_c],
-["D",question.option_d],
-["E",question.option_e]
-];
-
-document.getElementById("questionArea").innerHTML=`
-<div class="question-number">SOAL ${currentQuestion+1} DARI ${questions.length}</div>
-<div class="question-text">${escapeHTML(question.question_text)}</div>
-<div>
-${options.map(([letter,value])=>`
-<label class="option">
-<input type="radio" name="answer" value="${letter}"
-${answers[question.id]===letter?"checked":""}>
-<span><strong>${letter}.</strong> ${escapeHTML(value)}</span>
-</label>`).join("")}
-</div>`;
-
-document.querySelectorAll('input[name="answer"]').forEach(input=>{
-input.addEventListener("change",function(){
-answers[question.id]=this.value;
-saveActiveAttempt();
-});
-});
-
-document.getElementById("prevButton").disabled=currentQuestion===0;
-document.getElementById("nextButton").disabled=
-currentQuestion===questions.length-1;
-
-document.getElementById("progressBar").style.width=
-((currentQuestion+1)/questions.length*100)+"%";
-
-saveActiveAttempt();
+  const question=questions[currentQuestion];if(!question)return;
+  const options=[["A",question.option_a],["B",question.option_b],["C",question.option_c],["D",question.option_d],["E",question.option_e]];
+  document.getElementById("questionArea").innerHTML=`
+    <div class="question-number">SOAL ${currentQuestion+1} DARI ${questions.length}</div>
+    <div class="question-text">${escapeHTML(question.question_text)}</div>
+    <div>${options.filter(([,value])=>value!==null&&value!==undefined&&String(value)!=="").map(([letter,value])=>`
+      <label class="option"><input type="radio" name="answer" value="${letter}" ${answers[question.id]===letter?"checked":""}>
+      <span><strong>${letter}.</strong> ${escapeHTML(value)}</span></label>`).join("")}</div>`;
+  document.querySelectorAll('input[name="answer"]').forEach(input=>input.addEventListener("change",function(){answers[question.id]=this.value;saveActiveAttempt()}));
+  document.getElementById("prevButton").disabled=currentQuestion===0;
+  document.getElementById("nextButton").disabled=currentQuestion===questions.length-1;
+  document.getElementById("progressBar").style.width=((currentQuestion+1)/questions.length*100)+"%";
+  saveActiveAttempt();
 }
-
-function moveQuestion(step){
-const next=currentQuestion+step;
-
-if(next<0||next>=questions.length)return;
-
-currentQuestion=next;
-renderQuestion();
-}
-
+function moveQuestion(step){const next=currentQuestion+step;if(next<0||next>=questions.length)return;currentQuestion=next;renderQuestion()}
 function updateTimer(){
-const minutes=Math.floor(remainingSeconds/60);
-const seconds=remainingSeconds%60;
-
-document.getElementById("timer").textContent=
-String(minutes).padStart(2,"0")+":"+
-String(seconds).padStart(2,"0");
+  const minutes=Math.floor(remainingSeconds/60),seconds=remainingSeconds%60;
+  document.getElementById("timer").textContent=String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
 }
-
 function confirmFinish(){
-const unanswered=questions.filter(question=>!answers[question.id]).length;
-
-const message=unanswered>0?
-`Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`:
-"Apakah kamu yakin ingin menyelesaikan ujian?";
-
-if(confirm(message))finishExam();
+  const unanswered=questions.filter(question=>!answers[question.id]).length;
+  const message=unanswered>0?`Masih ada ${unanswered} soal yang belum dijawab. Tetap selesaikan ujian?`:"Apakah kamu yakin ingin menyelesaikan ujian?";
+  if(confirm(message))finishExam();
 }
-
-/* PEMERIKSAAN JAWABAN */
 function renderReview(review){
-const area=document.getElementById("reviewArea");
-
-if(!Array.isArray(review)||review.length===0){
-area.innerHTML='<div class="message">Data jawaban tidak diterima dari server.</div>';
-return;
+  const area=document.getElementById("reviewArea");
+  if(!Array.isArray(review)||!review.length){area.innerHTML='<div class="message">Data jawaban tidak diterima dari server.</div>';return}
+  area.innerHTML=review.map((item,index)=>{
+    const options=Object.entries(item.options||{});
+    return `<div class="review-item"><div class="question-number">SOAL ${index+1}</div><div class="review-question">${escapeHTML(item.question_text)}</div>
+      ${options.map(([letter,value])=>{let cls="review-option";if(letter===item.correct_answer)cls+=" correct";else if(letter===item.selected_answer&&!item.is_correct)cls+=" wrong";return `<div class="${cls}"><strong>${letter}.</strong> ${escapeHTML(value)} ${letter===item.correct_answer?" — Jawaban benar":""} ${letter===item.selected_answer?" — Jawaban kamu":""}</div>`}).join("")}
+      <p class="review-status" style="color:${item.is_correct?"var(--success)":"var(--danger)"}">${item.is_correct?"✓ Jawaban kamu benar":"✗ Jawaban kamu salah atau belum dijawab"}</p>
+      <div class="muted">Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}</div><div class="muted">Kunci jawaban: ${escapeHTML(item.correct_answer)}</div>
+      ${item.explanation?`<div class="exam-info"><strong>Pembahasan:</strong><br>${escapeHTML(item.explanation)}</div>`:""}</div>`;
+  }).join("");
 }
-
-area.innerHTML=review.map((item,index)=>{
-const options=Object.entries(item.options||{});
-
-return `
-<div class="review-item">
- <div class="question-number">SOAL ${index+1}</div>
- <div class="review-question">${escapeHTML(item.question_text)}</div>
- ${options.map(([letter,value])=>{
-  let className="review-option";
-  if(letter===item.correct_answer)className+=" correct";
-  else if(letter===item.selected_answer&&!item.is_correct)className+=" wrong";
-
-  return `<div class="${className}">
-  <strong>${letter}.</strong> ${escapeHTML(value)}
-  ${letter===item.correct_answer?" — Jawaban benar":""}
-  ${letter===item.selected_answer?" — Jawaban kamu":""}
-  </div>`;
- }).join("")}
- <p class="review-status" style="color:${item.is_correct?"var(--success-text)":"var(--wrong-text)"}">
- ${item.is_correct?"✓ Jawaban kamu benar":"✗ Jawaban kamu salah atau belum dijawab"}
- </p>
- <div class="muted">Jawaban kamu: ${escapeHTML(item.selected_answer||"Tidak dijawab")}</div>
- <div class="muted">Kunci jawaban: ${escapeHTML(item.correct_answer)}</div>
- ${item.explanation?`<div class="exam-info"><strong>Pembahasan:</strong><br>${escapeHTML(item.explanation)}</div>`:""}
-</div>`;
-}).join("");
+async function loadLeaderboard(examId,resultId){
+  const area=document.getElementById("leaderboardArea");area.innerHTML='<div class="message">Memuat papan peringkat...</div>';
+  try{
+    const response=await fetch("/api/leaderboard?exam_id="+encodeURIComponent(examId),{cache:"no-store"});
+    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Gagal memuat papan peringkat.");
+    renderLeaderboard(data,resultId);
+  }catch(error){area.innerHTML='<div class="message error">Papan peringkat belum dapat dimuat: '+escapeHTML(error.message)+'</div>'}
 }
-
-/* PAPAN PERINGKAT */
-async function loadLeaderboard(examId,currentResultId){
-const area=document.getElementById("leaderboardArea");
-area.innerHTML='<div class="leaderboard-empty">Memuat papan peringkat...</div>';
-
-try{
-const response=await fetch(
-"/api/leaderboard?exam_id="+encodeURIComponent(examId),
-{cache:"no-store"}
-);
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal memuat papan peringkat.");
+function renderLeaderboard(data,resultId){
+  const area=document.getElementById("leaderboardArea"),people=Array.isArray(data.leaderboard)?data.leaderboard:[];
+  if(!people.length){area.innerHTML='<div class="message">Belum ada peserta yang menyelesaikan ujian ini.</div>';return}
+  const isYou=p=>Number(p.result_id)===Number(resultId);
+  function medalCard(p){
+    const rank=Number(p.rank);const medal=rank===1?"🥇":rank===2?"🥈":"🥉";const title=rank===1?"Grand Champion":rank===2?"Elite Achiever":"Rising Star";
+    return `<div class="podium-card ${rank===1?"first":""}"><div class="podium-medal">${medal}</div><div class="podium-rank">PERINGKAT ${rank}</div><div class="podium-title">${title}</div><div class="podium-name">${escapeHTML(p.student_name)}</div><div class="podium-class">Kelas ${escapeHTML(p.class_name)}</div><div class="podium-score">${escapeHTML(p.score)}<small> poin</small></div><div class="podium-duration">⏱ ${escapeHTML(p.duration_seconds??"-")} detik</div>${isYou(p)?'<div class="you-label">Kamu</div>':""}</div>`;
+  }
+  const top=people.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean);
+  let html=`<div class="leaderboard-total">${people.length} peserta telah menyelesaikan ujian</div><div class="podium">${order.map(medalCard).join("")}</div>`;
+  if(people.length>3){html+='<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>';html+=people.slice(3).map(p=>`<div class="leaderboard-row"><div class="leaderboard-rank">${escapeHTML(p.rank)}</div><div class="leaderboard-person"><strong>${escapeHTML(p.student_name)}</strong><span>Kelas ${escapeHTML(p.class_name)} · ${escapeHTML(p.duration_seconds??"-")} detik ${isYou(p)?"· Kamu":""}</span></div><div class="leaderboard-points">${escapeHTML(p.score)} poin</div></div>`).join("")}
+  area.innerHTML=html;
 }
-
-renderLeaderboard(data,currentResultId);
-
-}catch(error){
-area.innerHTML=
-`<div class="message error">Papan peringkat belum dapat dimuat: ${escapeHTML(error.message)}</div>`;
-}
-}
-
-function renderLeaderboard(data,currentResultId){
-const area=document.getElementById("leaderboardArea");
-const participants=data.leaderboard||[];
-
-if(participants.length===0){
-area.innerHTML=
-'<div class="leaderboard-empty">Belum ada peserta yang menyelesaikan ujian ini.</div>';
-return;
-}
-
-function isCurrentParticipant(person){
-return Number(person.result_id)===Number(currentResultId);
-}
-
-function medalCard(person){
-let medal="",title="",className="";
-
-if(person.rank===1){
-medal="🥇";title="Grand Champion";className="first";
-}else if(person.rank===2){
-medal="🥈";title="Elite Achiever";className="second";
-}else{
-medal="🥉";title="Rising Star";className="third";
-}
-
-return `
-<div class="podium-card ${className} ${isCurrentParticipant(person)?"is-you":""}">
- <div class="podium-medal">${medal}</div>
- <div class="podium-rank">PERINGKAT ${person.rank}</div>
- <div class="podium-title">${title}</div>
- <div class="podium-name">${escapeHTML(person.student_name)}</div>
- <div class="podium-class">Kelas ${escapeHTML(person.class_name)}</div>
- <div class="podium-score">${escapeHTML(person.score)}<small> poin</small></div>
- <div class="podium-duration">⏱ ${escapeHTML(formatDuration(person.duration_seconds))}</div>
- ${isCurrentParticipant(person)?'<div class="you-label">Kamu</div>':''}
-</div>`;
-}
-
-let html=
-`<div class="leaderboard-total">${participants.length} peserta telah menyelesaikan ujian</div>`;
-
-const topThree=participants.slice(0,3);
-const podiumOrder=[topThree[1],topThree[0],topThree[2]].filter(Boolean);
-
-html+=`<div class="podium">${podiumOrder.map(person=>medalCard(person)).join("")}</div>`;
-
-const others=participants.slice(3);
-
-if(others.length>0){
-html+='<h3 class="leaderboard-list-title">Peringkat Peserta Lainnya</h3>';
-
-html+=others.map(person=>`
-<div class="leaderboard-row ${isCurrentParticipant(person)?"is-you":""}">
- <div class="leaderboard-rank">${person.rank}</div>
- <div class="leaderboard-person">
-  <strong>${escapeHTML(person.student_name)}</strong>
-  <span>
-   Kelas ${escapeHTML(person.class_name)}<br>
-   ⏱ ${escapeHTML(formatDuration(person.duration_seconds))}
-   ${isCurrentParticipant(person)?" · Kamu":""}
-  </span>
- </div>
- <div class="leaderboard-points">${escapeHTML(person.score)} <small>poin</small></div>
-</div>`).join("");
-}
-
-area.innerHTML=html;
-}
-
-/* KIRIM HASIL UJIAN */
 async function finishExam(){
-if(submitting)return;
-if(!selectedExam||!examStartedAt)return;
-
-submitting=true;
-clearInterval(timerInterval);
-
-document.getElementById("finishButton").disabled=true;
-document.getElementById("prevButton").disabled=true;
-document.getElementById("nextButton").disabled=true;
-
-showMessage("examMessage","Sedang mengirim jawaban dan menghitung nilai...");
-
-try{
-const response=await fetch("/api/submit",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-student_name:studentName,
-class_name:selectedExam.class_name,
-exam_id:selectedExam.id,
-started_at:examStartedAt,
-answers:answers
-})
-});
-
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||"Gagal mengirim jawaban.");
+  if(submitting||!selectedExam||!examStartedAt)return;
+  submitting=true;clearInterval(timerInterval);
+  document.getElementById("finishButton").disabled=true;document.getElementById("prevButton").disabled=true;document.getElementById("nextButton").disabled=true;
+  showMessage("examMessage","Sedang mengirim jawaban dan menghitung nilai...");
+  try{
+    const response=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      student_name:studentName,class_name:selectedExam.class_name,exam_id:selectedExam.id,started_at:examStartedAt,answers
+    })});
+    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Gagal mengirim jawaban.");
+    if(!data.result_id)throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
+    clearActiveAttempt();currentResultId=data.result_id;lastReviewData=data.review||[];
+    document.getElementById("finalScore").textContent=data.score;document.getElementById("correctCount").textContent=data.correct;
+    document.getElementById("wrongCount").textContent=Number(data.total_questions)-Number(data.correct);
+    document.getElementById("resultTotal").textContent=data.total_questions;
+    document.getElementById("resultInfo").innerHTML=`<strong>Nama:</strong> ${escapeHTML(studentName)}<br><strong>Ujian:</strong> ${escapeHTML(selectedExam.title)}<br><strong>Mata pelajaran:</strong> ${escapeHTML(selectedExam.subject)}<br><strong>Total soal:</strong> ${escapeHTML(data.total_questions)}`;
+    showPage("resultSection");
+  }catch(error){
+    submitting=false;document.getElementById("finishButton").disabled=false;
+    document.getElementById("prevButton").disabled=currentQuestion===0;document.getElementById("nextButton").disabled=currentQuestion===questions.length-1;
+    showMessage("examMessage",error.message+" Jawabanmu masih tersimpan di perangkat ini. Silakan coba kirim kembali.",true);
+    if(remainingSeconds>0)startExamTimer();
+  }
 }
-
-if(!data.result_id){
-throw new Error("ID hasil ujian tidak diterima dari server. Silakan hubungi admin.");
-}
-
-/* Hapus progres hanya setelah server mengonfirmasi hasil */
-clearActiveAttempt();
-
-currentResultId=data.result_id;
-lastReviewData=data.review||[];
-
-document.getElementById("finalScore").textContent=data.score;
-document.getElementById("correctCount").textContent=data.correct;
-document.getElementById("wrongCount").textContent=
-Number(data.total_questions)-Number(data.correct);
-
-document.getElementById("resultInfo").innerHTML=`
-<strong>Nama:</strong> ${escapeHTML(studentName)}<br>
-<strong>Ujian:</strong> ${escapeHTML(selectedExam.title)}<br>
-<strong>Mata pelajaran:</strong> ${escapeHTML(selectedExam.subject)}<br>
-<strong>Total soal:</strong> ${escapeHTML(data.total_questions)}
-`;
-
-showPage("resultSection");
-
-}catch(error){
-submitting=false;
-
-document.getElementById("finishButton").disabled=false;
-document.getElementById("prevButton").disabled=remainingSeconds<=0;
-document.getElementById("nextButton").disabled=
-currentQuestion===questions.length-1;
-
-showMessage(
-"examMessage",
-error.message+
-" Jawabanmu masih tersimpan di perangkat ini. Silakan coba kirim kembali.",
-true
-);
-
-if(remainingSeconds>0){
-startExamTimer();
-}
-}
-}
-
-/* SIMPAN SAAT HALAMAN AKAN DITUTUP */
-window.addEventListener("pagehide",function(){
-if(selectedExam&&examStartedAt&&!submitting){
-saveActiveAttempt();
-}
-});
-
-/* MULAI APLIKASI */
+window.addEventListener("pagehide",function(){if(selectedExam&&examStartedAt&&!submitting)saveActiveAttempt()});
 loadExams();
 </script>
+</body>
+</html>
